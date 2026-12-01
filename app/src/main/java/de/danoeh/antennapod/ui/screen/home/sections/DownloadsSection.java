@@ -79,7 +79,8 @@ public class DownloadsSection extends HomeSection {
 
     @Override
     protected void handleMoreClick() {
-        ((MainActivity) requireActivity()).loadChildFragment(new CompletedDownloadsFragment());
+        ((MainActivity) requireActivity()).loadChildFragment(
+                new CompletedDownloadsFragment(), CompletedDownloadsFragment.TAG);
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)

@@ -111,9 +111,9 @@ public class UpNextSection extends HomeSection {
     protected void handleMoreClick() {
         MainActivity activity = (MainActivity) requireActivity();
         if (fromQueue) {
-            activity.loadChildFragment(new QueueFragment());
+            activity.loadChildFragment(new QueueFragment(), QueueFragment.TAG);
         } else {
-            activity.loadChildFragment(new InboxFragment());
+            activity.loadChildFragment(new InboxFragment(), InboxFragment.TAG);
         }
     }
 

@@ -71,7 +71,7 @@ public class QueueSection extends HomeSection {
 
     @Override
     protected void handleMoreClick() {
-        ((MainActivity) requireActivity()).loadChildFragment(new QueueFragment());
+        ((MainActivity) requireActivity()).loadChildFragment(new QueueFragment(), QueueFragment.TAG);
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
