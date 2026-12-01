@@ -82,7 +82,8 @@ public class EpisodesSurpriseSection extends HomeSection {
 
     @Override
     protected void handleMoreClick() {
-        ((MainActivity) requireActivity()).loadChildFragment(new AllEpisodesFragment());
+        ((MainActivity) requireActivity()).loadChildFragment(
+                new AllEpisodesFragment(), AllEpisodesFragment.TAG);
     }
 
     @Override

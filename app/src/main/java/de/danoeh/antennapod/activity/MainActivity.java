@@ -229,7 +229,10 @@ public class MainActivity extends CastEnabledActivity implements NavigationToolb
         });
 
         final FragmentManager fm = getSupportFragmentManager();
-        fm.addOnBackStackChangedListener(this::updateMainBackCallbackEnabledState);
+        fm.addOnBackStackChangedListener(() -> {
+            syncBottomNavigationWithBackStack();
+            updateMainBackCallbackEnabledState();
+        });
         if (fm.findFragmentByTag(MAIN_FRAGMENT_TAG) == null) {
             if (!UserPreferences.DEFAULT_PAGE_REMEMBER.equals(UserPreferences.getDefaultPage())) {
                 loadFragment(UserPreferences.getDefaultPage(), null);
@@ -852,9 +855,13 @@ public class MainActivity extends CastEnabledActivity implements NavigationToolb
         transaction
                 .hide(getSupportFragmentManager().findFragmentByTag(MAIN_FRAGMENT_TAG))
                 .add(R.id.main_content_view, fragment, MAIN_FRAGMENT_TAG)
-                .addToBackStack(null)
+                .addToBackStack(navigationTag)
                 .commit();
         updateMainBackCallbackEnabledState();
+    }
+
+    public void loadChildFragment(Fragment fragment, String navigationTag) {
+        loadChildFragment(fragment, TransitionEffect.NONE, navigationTag);
     }
 
     public void loadChildFragment(Fragment fragment, TransitionEffect transition) {
@@ -1075,6 +1082,29 @@ public class MainActivity extends CastEnabledActivity implements NavigationToolb
             return true;
         } else {
             return super.onOptionsItemSelected(item);
+        }
+    }
+
+    /**
+     * Home sections open Inbox and Subscriptions on the back stack. Name those entries with the
+     * destination tag so the pill follows them, and follows back to the page underneath.
+     */
+    private void syncBottomNavigationWithBackStack() {
+        if (bottomNavigation == null) {
+            return;
+        }
+        FragmentManager fragmentManager = getSupportFragmentManager();
+        int count = fragmentManager.getBackStackEntryCount();
+        if (count == 0) {
+            String root = NavDrawerFragment.getLastNavFragment(this);
+            if (ArrayUtils.contains(getResources().getStringArray(R.array.nav_drawer_section_tags), root)) {
+                bottomNavigation.updateSelectedItem(root);
+            }
+            return;
+        }
+        String name = fragmentManager.getBackStackEntryAt(count - 1).getName();
+        if (name != null) {
+            bottomNavigation.updateSelectedItem(name);
         }
     }
 

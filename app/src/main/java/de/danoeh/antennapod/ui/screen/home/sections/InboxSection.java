@@ -80,7 +80,7 @@ public class InboxSection extends HomeSection {
 
     @Override
     protected void handleMoreClick() {
-        ((MainActivity) requireActivity()).loadChildFragment(new InboxFragment());
+        ((MainActivity) requireActivity()).loadChildFragment(new InboxFragment(), InboxFragment.TAG);
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)

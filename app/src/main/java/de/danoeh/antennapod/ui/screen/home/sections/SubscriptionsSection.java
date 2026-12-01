@@ -71,7 +71,7 @@ public class SubscriptionsSection extends HomeSection {
 
     @Override
     protected void handleMoreClick() {
-        ((MainActivity) requireActivity()).loadChildFragment(new SubscriptionFragment());
+        ((MainActivity) requireActivity()).loadChildFragment(new SubscriptionFragment(), SubscriptionFragment.TAG);
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
