@@ -1,1 +1,1 @@
-Podcast subscribe and import links are unchanged. Aftercast no longer claims verified web links for pages it does not associate.
+The bottom of the screen is a floating menu and a round play button for the episode that is playing. Settings, User interface, Now Playing position puts that button on the left or the right.

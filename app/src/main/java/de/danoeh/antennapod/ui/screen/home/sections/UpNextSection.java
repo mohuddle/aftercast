@@ -211,15 +211,11 @@ public class UpNextSection extends HomeSection {
         int[] location = new int[2];
         viewBinding.recyclerView.getLocationOnScreen(location);
         int bottomLimit = requireActivity().getWindow().getDecorView().getHeight();
-        View bottomNav = requireActivity().findViewById(R.id.bottomNavigationView);
-        if (bottomNav != null && bottomNav.getVisibility() == View.VISIBLE && bottomNav.getHeight() > 0) {
-            int[] navLocation = new int[2];
-            bottomNav.getLocationOnScreen(navLocation);
-            bottomLimit = navLocation[1];
-        }
-        View player = requireActivity().findViewById(R.id.audioplayerFragment);
-        if (player != null && player.getVisibility() == View.VISIBLE) {
-            bottomLimit -= getResources().getDimensionPixelSize(R.dimen.external_player_height);
+        View chrome = requireActivity().findViewById(R.id.split_chrome);
+        if (chrome != null && chrome.getVisibility() == View.VISIBLE && chrome.getHeight() > 0) {
+            int[] chromeLocation = new int[2];
+            chrome.getLocationOnScreen(chromeLocation);
+            bottomLimit = chromeLocation[1];
         }
         float density = getResources().getDisplayMetrics().density;
         int peek = (int) (44 * density);

@@ -218,12 +218,12 @@ public class EspressoTestUtils {
     }
 
     public static void clickBottomNavItem(@StringRes int text) {
-        onView(allOf(withText(text),
+        onView(allOf(withContentDescription(text),
                 isDescendantOfA(withId(R.id.bottomNavigationView)), isDisplayed())).perform(click());
     }
 
     public static void clickBottomNavOverflow(@StringRes int text) {
-        onView(allOf(withText(R.string.overflow_more),
+        onView(allOf(withContentDescription(R.string.overflow_more),
                 isDescendantOfA(withId(R.id.bottomNavigationView)), isDisplayed())).perform(click());
         onView(allOf(withText(text), isDisplayed())).perform(click());
     }

@@ -141,6 +141,8 @@ public class SubscriptionFragment extends Fragment
 
         collapsingContainer = root.findViewById(R.id.collapsing_container);
         subscriptionRecycler = root.findViewById(R.id.subscriptions_grid);
+        subscriptionRecycler.setClipToPadding(false);
+        MainActivity.setBottomClearance(subscriptionRecycler, 0);
         registerForContextMenu(subscriptionRecycler);
         subscriptionRecycler.addOnScrollListener(new LiftOnScrollListener(root.findViewById(R.id.appbar)));
         subscriptionRecycler.addOnScrollListener(new LiftOnScrollListener(collapsingContainer));

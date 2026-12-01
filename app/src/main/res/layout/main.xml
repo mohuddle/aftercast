@@ -6,6 +6,8 @@
     android:id="@+id/main_view"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     android:orientation="vertical"
     tools:ignore="InconsistentLayout"
     tools:viewBindingIgnore="true">
@@ -22,7 +24,9 @@
         <androidx.coordinatorlayout.widget.CoordinatorLayout
             android:id="@+id/overview_coordinator_layout"
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="match_parent"
+            android:clipChildren="false"
+            android:clipToPadding="false">
 
             <androidx.fragment.app.FragmentContainerView
                 android:id="@+id/main_content_view"
@@ -42,6 +46,12 @@
                 android:fitsSystemWindows="false"
                 app:layout_behavior="de.danoeh.antennapod.ui.view.LockableBottomSheetBehavior" />
 
+            <include
+                layout="@layout/split_chrome"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom" />
+
         </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
         <androidx.fragment.app.FragmentContainerView
@@ -52,21 +62,5 @@
             android:orientation="vertical" />
 
     </androidx.drawerlayout.widget.DrawerLayout>
-
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/bottomNavigationView"
-        android:layout_width="match_parent"
-        android:layout_height="64dp"
-        app:itemTextAppearanceInactive="@style/TextBottomNav"
-        app:itemTextAppearanceActive="@style/TextBottomNav"
-        app:itemPaddingTop="6dp"
-        app:itemPaddingBottom="12dp"
-        app:labelVisibilityMode="labeled" />
-
-    <View
-        android:id="@+id/bottom_padding"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:background="?attr/colorSurfaceContainer" />
 
 </LinearLayout>

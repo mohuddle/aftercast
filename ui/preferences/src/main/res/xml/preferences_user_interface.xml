@@ -72,6 +72,13 @@
                 android:summary="@string/bottom_navigation_summary"
                 android:defaultValue="true"
                 android:key="prefBottomNavigation" />
+        <de.danoeh.antennapod.ui.preferences.preference.MaterialListPreference
+                android:key="prefNowPlayingSide"
+                android:title="@string/pref_now_playing_side_title"
+                android:summary="%s"
+                android:entries="@array/now_playing_side_options"
+                android:entryValues="@array/now_playing_side_values"
+                android:defaultValue="right" />
         <Preference
                 android:key="prefHiddenDrawerItems"
                 android:summary="@string/pref_nav_drawer_items_sum"

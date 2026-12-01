@@ -67,7 +67,9 @@ public class HomeFragment extends Fragment implements Toolbar.OnMenuItemClickLis
         if (savedInstanceState != null) {
             displayUpArrow = savedInstanceState.getBoolean(KEY_UP_ARROW);
         }
+        viewBinding.homeScrollView.setClipToPadding(false);
         viewBinding.homeScrollView.setOnScrollChangeListener(new LiftOnScrollListener(viewBinding.appbar));
+        MainActivity.setBottomClearance(viewBinding.homeScrollView, 0);
         ((MainActivity) requireActivity()).setupToolbarToggle(viewBinding.toolbar, displayUpArrow);
         populateSectionList();
         updateWelcomeScreenVisibility();
@@ -183,6 +185,16 @@ public class HomeFragment extends Fragment implements Toolbar.OnMenuItemClickLis
                     boolean bottomNav = UserPreferences.isBottomNavigationEnabled();
                     viewBinding.arrowBottomIcon.setVisibility(bottomNav ? View.VISIBLE : View.GONE);
                     viewBinding.arrowSidebarIcon.setVisibility(bottomNav ? View.GONE : View.VISIBLE);
+                    if (bottomNav) {
+                        ViewGroup.MarginLayoutParams arrowParams =
+                                (ViewGroup.MarginLayoutParams) viewBinding.arrowBottomIcon.getLayoutParams();
+                        int clearance = MainActivity.splitChromeClearance(
+                                viewBinding.arrowBottomIcon.getContext());
+                        if (arrowParams.bottomMargin != clearance) {
+                            arrowParams.bottomMargin = clearance;
+                            viewBinding.arrowBottomIcon.setLayoutParams(arrowParams);
+                        }
+                    }
                 }, error -> Log.e(TAG, Log.getStackTraceString(error)));
     }
 

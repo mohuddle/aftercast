@@ -9,12 +9,12 @@
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/playerFragment"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
         android:layout_gravity="top"
-        android:elevation="8dp"
+        android:elevation="0dp"
         android:outlineProvider="none"
-        android:background="?attr/colorSurfaceContainer"
-        tools:layout_height="@dimen/external_player_height" />
+        android:visibility="gone"
+        tools:layout_height="0dp" />
 
     <RelativeLayout
         android:id="@+id/playerContent"

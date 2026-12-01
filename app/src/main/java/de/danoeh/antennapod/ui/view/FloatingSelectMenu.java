@@ -11,7 +11,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.PopupMenu;
 import com.google.android.material.elevation.SurfaceColors;
+import android.view.ViewGroup;
 import de.danoeh.antennapod.R;
+import de.danoeh.antennapod.activity.MainActivity;
 import de.danoeh.antennapod.databinding.FloatingSelectMenuBinding;
 import de.danoeh.antennapod.databinding.FloatingSelectMenuItemBinding;
 
@@ -42,6 +44,16 @@ public class FloatingSelectMenu extends FrameLayout {
                 SurfaceColors.getColorForElevation(getContext(), 8 * getResources().getDisplayMetrics().density));
         addView(viewBinding.getRoot());
         setVisibility(View.GONE);
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        ViewGroup.LayoutParams params = getLayoutParams();
+        if (params instanceof ViewGroup.MarginLayoutParams marginParams) {
+            marginParams.bottomMargin = MainActivity.splitChromeClearance(getContext());
+            setLayoutParams(marginParams);
+        }
     }
 
     public void inflate(@MenuRes int menuRes) {

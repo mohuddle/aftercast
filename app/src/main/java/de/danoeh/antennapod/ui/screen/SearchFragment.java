@@ -488,16 +488,14 @@ public class SearchFragment extends Fragment implements EpisodeItemListAdapter.O
     public void onStartSelectMode() {
         searchViewFocusOff();
         floatingSelectMenu.setVisibility(View.VISIBLE);
-        recyclerView.setPadding(recyclerView.getPaddingLeft(), recyclerView.getPaddingTop(),
-                recyclerView.getPaddingRight(),
+        MainActivity.setBottomClearance(recyclerView,
                 (int) getResources().getDimension(R.dimen.floating_select_menu_height));
     }
 
     @Override
     public void onEndSelectMode() {
         floatingSelectMenu.setVisibility(View.GONE);
-        recyclerView.setPadding(recyclerView.getPaddingLeft(), recyclerView.getPaddingTop(),
-                recyclerView.getPaddingRight(), 0);
+        MainActivity.setBottomClearance(recyclerView, 0);
         searchViewFocusOn();
     }
 

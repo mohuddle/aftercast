@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/split_chrome"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_gravity="bottom"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:elevation="12dp"
+    android:paddingStart="@dimen/split_chrome_side_margin"
+    android:paddingEnd="@dimen/split_chrome_side_margin"
+    android:paddingBottom="@dimen/split_chrome_bottom_extra">
+
+    <Space
+        android:id="@+id/nowPlayingAnchor"
+        android:layout_width="@dimen/now_playing_size"
+        android:layout_height="@dimen/now_playing_size"
+        android:layout_marginStart="@dimen/split_chrome_gap"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="1"
+        app:layout_constraintStart_toEndOf="@id/bottomNavigationView" />
+
+    <de.danoeh.antennapod.ui.screen.playback.NowPlayingButton
+        android:id="@+id/nowPlayingButton"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:elevation="8dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/nowPlayingAnchor"
+        app:layout_constraintEnd_toEndOf="@id/nowPlayingAnchor"
+        app:layout_constraintStart_toStartOf="@id/nowPlayingAnchor"
+        app:layout_constraintTop_toTopOf="@id/nowPlayingAnchor" />
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNavigationView"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/nav_pill_height"
+        android:background="@android:color/transparent"
+        android:clipToOutline="true"
+        android:elevation="8dp"
+        android:paddingStart="@dimen/nav_pill_horizontal_padding"
+        android:paddingEnd="@dimen/nav_pill_horizontal_padding"
+        app:activeIndicatorLabelPadding="0dp"
+        app:itemActiveIndicatorStyle="@style/Widget.Aftercast.BottomNav.ActiveIndicator"
+        app:itemHorizontalTranslationEnabled="false"
+        app:itemIconSize="@dimen/nav_icon_size"
+        app:itemIconTint="@color/bottom_nav_icon"
+        app:itemPaddingBottom="0dp"
+        app:itemPaddingTop="0dp"
+        app:itemRippleColor="@android:color/transparent"
+        app:labelVisibilityMode="unlabeled"
+        app:layout_constraintBottom_toBottomOf="@id/nowPlayingAnchor"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/nowPlayingAnchor" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
