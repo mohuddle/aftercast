@@ -68,6 +68,9 @@ public abstract class UserPreferences {
     public static final String PREF_SUBSCRIPTION_TITLE = "prefSubscriptionTitle";
     public static final String PREF_BACK_OPENS_DRAWER = "prefBackButtonOpensDrawer";
     public static final String PREF_BOTTOM_NAVIGATION = "prefBottomNavigation";
+    public static final String PREF_NOW_PLAYING_SIDE = "prefNowPlayingSide";
+    public static final String NOW_PLAYING_SIDE_RIGHT = "right";
+    public static final String NOW_PLAYING_SIDE_LEFT = "left";
 
     public static final String PREF_GLOBAL_DEFAULT_SORTED_ORDER = "prefGlobalDefaultSortedOrder";
     public static final String PREF_QUEUE_KEEP_SORTED = "prefQueueKeepSorted";
@@ -792,6 +795,12 @@ public abstract class UserPreferences {
 
     public static boolean isBottomNavigationEnabled() {
         return prefs.getBoolean(PREF_BOTTOM_NAVIGATION, true);
+    }
+
+    /** True when the Now Playing circle sits on the start side and the nav pill on the end side. */
+    public static boolean nowPlayingOnLeft() {
+        return NOW_PLAYING_SIDE_LEFT.equals(
+                prefs.getString(PREF_NOW_PLAYING_SIDE, NOW_PLAYING_SIDE_RIGHT));
     }
 
     public static void setBottomNavigationEnabled(boolean enabled) {

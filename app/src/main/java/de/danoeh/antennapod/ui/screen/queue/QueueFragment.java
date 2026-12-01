@@ -559,8 +559,7 @@ public class QueueFragment extends Fragment implements MaterialToolbar.OnMenuIte
     public void onStartSelectMode() {
         swipeActions.detach();
         floatingSelectMenu.setVisibility(View.VISIBLE);
-        recyclerView.setPadding(recyclerView.getPaddingLeft(), recyclerView.getPaddingTop(),
-                recyclerView.getPaddingRight(),
+        MainActivity.setBottomClearance(recyclerView,
                 (int) getResources().getDimension(R.dimen.floating_select_menu_height));
         refreshToolbarState();
         refreshInfoBar();
@@ -569,8 +568,7 @@ public class QueueFragment extends Fragment implements MaterialToolbar.OnMenuIte
     @Override
     public void onEndSelectMode() {
         floatingSelectMenu.setVisibility(View.GONE);
-        recyclerView.setPadding(recyclerView.getPaddingLeft(), recyclerView.getPaddingTop(),
-                recyclerView.getPaddingRight(), 0);
+        MainActivity.setBottomClearance(recyclerView, 0);
         infoBar.setVisibility(View.VISIBLE);
         swipeActions.attachTo(recyclerView);
         refreshInfoBar();

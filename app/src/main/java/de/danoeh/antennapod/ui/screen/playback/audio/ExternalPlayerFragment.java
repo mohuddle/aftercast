@@ -66,33 +66,8 @@ public class ExternalPlayerFragment extends Fragment {
         feedName = root.findViewById(R.id.txtvAuthor);
         progressBar = root.findViewById(R.id.episodeProgress);
 
-        root.findViewById(R.id.fragmentLayout).setOnClickListener(v -> {
-            Log.d(TAG, "layoutInfo was clicked");
-
-            if (currentMedia != null) {
-                if (currentMedia.getMediaType() == MediaType.AUDIO) {
-                    ((MainActivity) getActivity()).getBottomSheet().setState(BottomSheetBehavior.STATE_EXPANDED);
-                } else {
-                    Intent intent = PlaybackService.getPlayerActivityIntent(getActivity(), currentMedia);
-                    startActivity(intent);
-                }
-            }
-        });
-        butPlay.setOnClickListener(v -> {
-            if (PlaybackService.isRunning
-                    && PlaybackPreferences.getCurrentPlayerStatus() == PlaybackPreferences.PLAYER_STATUS_PLAYING) {
-                if (BuildConfig.USE_MEDIA3_PLAYBACK_SERVICE) {
-                    PlaybackController.bindToMedia3Service(getContext(), controller -> controller.pause());
-                } else {
-                    getContext().sendBroadcast(
-                            MediaButtonStarter.createIntent(getContext(), KeyEvent.KEYCODE_MEDIA_PAUSE));
-                }
-            } else {
-                new PlaybackServiceStarter(getContext(), currentMedia)
-                        .callEvenIfRunning(true)
-                        .start();
-            }
-        });
+        root.findViewById(R.id.fragmentLayout).setOnClickListener(v -> openPlayer());
+        butPlay.setOnClickListener(v -> togglePlayback());
         return root;
     }
 
@@ -119,7 +94,43 @@ public class ExternalPlayerFragment extends Fragment {
         if (event.getPosition() == Playable.INVALID_TIME || event.getDuration() == Playable.INVALID_TIME) {
             return;
         }
-        progressBar.setProgress((int) ((double) event.getPosition() / event.getDuration() * 100));
+        int progress = (int) ((double) event.getPosition() / event.getDuration() * 100);
+        progressBar.setProgress(progress);
+        if (getActivity() instanceof MainActivity activity) {
+            activity.setPillPlayerProgress(progress);
+        }
+    }
+
+    public void openPlayer() {
+        if (currentMedia == null || getActivity() == null) {
+            return;
+        }
+        Log.d(TAG, "open player");
+        if (currentMedia.getMediaType() == MediaType.AUDIO) {
+            ((MainActivity) getActivity()).getBottomSheet().setState(BottomSheetBehavior.STATE_EXPANDED);
+        } else {
+            Intent intent = PlaybackService.getPlayerActivityIntent(getActivity(), currentMedia);
+            startActivity(intent);
+        }
+    }
+
+    public void togglePlayback() {
+        if (getContext() == null) {
+            return;
+        }
+        if (PlaybackService.isRunning
+                && PlaybackPreferences.getCurrentPlayerStatus() == PlaybackPreferences.PLAYER_STATUS_PLAYING) {
+            if (BuildConfig.USE_MEDIA3_PLAYBACK_SERVICE) {
+                PlaybackController.bindToMedia3Service(getContext(), controller -> controller.pause());
+            } else {
+                getContext().sendBroadcast(
+                        MediaButtonStarter.createIntent(getContext(), KeyEvent.KEYCODE_MEDIA_PAUSE));
+            }
+        } else if (currentMedia != null) {
+            new PlaybackServiceStarter(getContext(), currentMedia)
+                    .callEvenIfRunning(true)
+                    .start();
+        }
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
@@ -179,6 +190,25 @@ public class ExternalPlayerFragment extends Fragment {
                         .apply(options))
                 .apply(options)
                 .into(imgvCover);
+        ImageView art = getActivity().findViewById(R.id.nowPlayingArt);
+        if (art != null) {
+            RequestOptions artOptions = new RequestOptions()
+                    .placeholder(R.color.light_gray)
+                    .error(R.color.light_gray)
+                    .centerCrop()
+                    .dontAnimate();
+            Glide.with(this)
+                    .load(ImageResourceUtils.getEpisodeListImageLocation(media))
+                    .error(Glide.with(this)
+                            .load(ImageResourceUtils.getFallbackImageLocation(media))
+                            .apply(artOptions))
+                    .apply(artOptions)
+                    .into(art);
+        }
+        int progress = media.getDuration() > 0
+                ? (int) ((double) media.getPosition() / media.getDuration() * 100) : 0;
+        ((MainActivity) getActivity()).showPillPlayer(media.getEpisodeTitle(), !isPlaying,
+                media.getMediaType() == MediaType.VIDEO, progress);
 
         if (currentMedia.getMediaType() == MediaType.VIDEO) {
             butPlay.setVisibility(View.GONE);

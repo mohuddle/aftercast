@@ -347,8 +347,7 @@ public class CompletedDownloadsFragment extends Fragment
     public void onStartSelectMode() {
         swipeActions.detach();
         floatingSelectMenu.setVisibility(View.VISIBLE);
-        recyclerView.setPadding(recyclerView.getPaddingLeft(), recyclerView.getPaddingTop(),
-                recyclerView.getPaddingRight(),
+        MainActivity.setBottomClearance(recyclerView,
                 (int) getResources().getDimension(R.dimen.floating_select_menu_height));
     }
 
@@ -356,8 +355,7 @@ public class CompletedDownloadsFragment extends Fragment
     public void onEndSelectMode() {
         floatingSelectMenu.setVisibility(View.GONE);
         swipeActions.attachTo(recyclerView);
-        recyclerView.setPadding(recyclerView.getPaddingLeft(), recyclerView.getPaddingTop(),
-                recyclerView.getPaddingRight(), 0);
+        MainActivity.setBottomClearance(recyclerView, 0);
     }
 
     private class CompletedDownloadsListAdapter extends EpisodeItemListAdapter {

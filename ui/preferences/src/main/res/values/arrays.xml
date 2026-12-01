@@ -273,6 +273,16 @@
         <item>@string/sleep_timer_label</item>
     </string-array>
 
+    <string-array name="now_playing_side_options">
+        <item>@string/pref_now_playing_side_right</item>
+        <item>@string/pref_now_playing_side_left</item>
+    </string-array>
+
+    <string-array name="now_playing_side_values">
+        <item>right</item>
+        <item>left</item>
+    </string-array>
+
     <string-array name="default_page_values">
         <item>HomeFragment</item>
         <item>QueueFragment</item>

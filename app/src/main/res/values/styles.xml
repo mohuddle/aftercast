@@ -24,6 +24,24 @@
         <item name="android:textColor">?android:attr/textColorPrimary</item>
     </style>
 
+    <style name="ShapeAppearance.Aftercast.NavIndicator" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <style name="Widget.Aftercast.BottomNav.ActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">?attr/colorPrimary</item>
+        <item name="android:width">@dimen/selected_indicator_size</item>
+        <item name="android:height">@dimen/selected_indicator_size</item>
+        <item name="marginHorizontal">0dp</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Aftercast.NavIndicator</item>
+    </style>
+
+    <style name="TextBottomNavActive" parent="TextBottomNav">
+        <item name="android:fontFamily">@font/geist_medium</item>
+        <item name="fontFamily">@font/geist_medium</item>
+    </style>
+
     <style name="TextAppearance.Aftercast.TranscriptMeta" parent="TextAppearance.Material3.BodySmall">
         <item name="android:fontFamily">@font/geist_mono</item>
         <item name="fontFamily">@font/geist_mono</item>

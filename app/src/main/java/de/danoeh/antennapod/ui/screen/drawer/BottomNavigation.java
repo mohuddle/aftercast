@@ -1,11 +1,14 @@
 package de.danoeh.antennapod.ui.screen.drawer;
 
 import android.content.Context;
+import android.graphics.drawable.GradientDrawable;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewOutlineProvider;
 import androidx.annotation.IdRes;
 import androidx.appcompat.view.menu.MenuBuilder;
 import androidx.appcompat.widget.ListPopupWindow;
@@ -14,6 +17,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.internal.ViewUtils;
 import com.google.android.material.navigation.NavigationBarView;
 import de.danoeh.antennapod.R;
+import de.danoeh.antennapod.ui.common.ThemeUtils;
 import de.danoeh.antennapod.event.FeedItemEvent;
 import de.danoeh.antennapod.event.FeedListUpdateEvent;
 import de.danoeh.antennapod.model.feed.FeedItemFilter;
@@ -42,6 +46,15 @@ public class BottomNavigation {
         this.bottomNavigationView = bottomNavigationView;
         this.context = bottomNavigationView.getContext();
         ViewUtils.doOnApplyWindowInsets(bottomNavigationView, (view, insets, initialPadding) -> insets);
+        stylePill();
+    }
+
+    /** Scroll no longer resizes the pill. The split chrome is already one compact row. */
+    public boolean isAdjustingSize() {
+        return false;
+    }
+
+    public void setCollapsed(boolean collapse) {
     }
 
     public void buildMenu() {
@@ -60,7 +73,51 @@ public class BottomNavigation {
         MenuItem moreItem = menu.add(0, R.id.bottom_navigation_more, 0, context.getString(R.string.overflow_more));
         moreItem.setIcon(R.drawable.dots_vertical);
         bottomNavigationView.setOnItemSelectedListener(bottomItemSelectedListener);
+        fitPillWidth();
         updateBottomNavigationBadgeIfNeeded();
+    }
+
+    private void stylePill() {
+        int height = context.getResources().getDimensionPixelSize(R.dimen.nav_pill_height);
+        bottomNavigationView.setMinimumHeight(height);
+        ViewGroup.LayoutParams params = bottomNavigationView.getLayoutParams();
+        if (params != null) {
+            params.height = height;
+            bottomNavigationView.setLayoutParams(params);
+        }
+        int indicator = context.getResources().getDimensionPixelSize(R.dimen.selected_indicator_size);
+        bottomNavigationView.setItemActiveIndicatorWidth(indicator);
+        bottomNavigationView.setItemActiveIndicatorHeight(indicator);
+        bottomNavigationView.setActiveIndicatorLabelPadding(0);
+        bottomNavigationView.setLabelVisibilityMode(NavigationBarView.LABEL_VISIBILITY_UNLABELED);
+        bottomNavigationView.setItemHorizontalTranslationEnabled(false);
+
+        GradientDrawable background = new GradientDrawable();
+        background.setCornerRadius(context.getResources().getDimension(R.dimen.nav_pill_corner_radius));
+        background.setColor(ThemeUtils.getColorFromAttr(context,
+                com.google.android.material.R.attr.colorSurfaceContainer));
+        int stroke = Math.max(1, Math.round(context.getResources().getDisplayMetrics().density));
+        background.setStroke(stroke, ThemeUtils.getColorFromAttr(context, R.attr.colorOutlineVariant));
+        bottomNavigationView.setBackground(background);
+        bottomNavigationView.setClipToOutline(true);
+        bottomNavigationView.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
+    }
+
+    private void fitPillWidth() {
+        int items = bottomNavigationView.getMenu().size();
+        if (items == 0) {
+            return;
+        }
+        int item = context.getResources().getDimensionPixelSize(R.dimen.nav_pill_item_min_size);
+        int pad = context.getResources().getDimensionPixelSize(R.dimen.nav_pill_horizontal_padding);
+        int width = pad * 2 + items * item;
+        bottomNavigationView.setPadding(pad, 0, pad, 0);
+        bottomNavigationView.setMinimumWidth(width);
+        ViewGroup.LayoutParams params = bottomNavigationView.getLayoutParams();
+        if (params != null) {
+            params.width = width;
+            bottomNavigationView.setLayoutParams(params);
+        }
     }
 
     private void updateBottomNavigationBadgeIfNeeded() {
@@ -80,6 +137,22 @@ public class BottomNavigation {
                     BadgeDrawable badge = bottomNavigationView.getOrCreateBadge(R.id.bottom_navigation_inbox);
                     badge.setVisible(result > 0);
                     badge.setNumber(result);
+                    MenuItem inbox = bottomNavigationView.getMenu().findItem(R.id.bottom_navigation_inbox);
+                    if (inbox == null) {
+                        return;
+                    }
+                    CharSequence label = inbox.getTitle();
+                    CharSequence description = result > 0
+                            ? context.getResources().getQuantityString(
+                                    R.plurals.bottom_nav_inbox_description, result, label, result)
+                            : label;
+                    inbox.setContentDescription(description);
+                    bottomNavigationView.post(() -> {
+                        View itemView = bottomNavigationView.findViewById(R.id.bottom_navigation_inbox);
+                        if (itemView != null) {
+                            itemView.setContentDescription(description);
+                        }
+                    });
                 }, error -> Log.e(TAG, Log.getStackTraceString(error)));
     }
 
@@ -128,7 +201,10 @@ public class BottomNavigation {
             }
             listPopupWindow.dismiss();
         });
-        listPopupWindow.setDropDownGravity(Gravity.END | Gravity.BOTTOM);
+        int popupGravity = UserPreferences.nowPlayingOnLeft()
+                ? Gravity.START | Gravity.BOTTOM
+                : Gravity.END | Gravity.BOTTOM;
+        listPopupWindow.setDropDownGravity(popupGravity);
         listPopupWindow.setModal(true);
         listPopupWindow.show();
     }

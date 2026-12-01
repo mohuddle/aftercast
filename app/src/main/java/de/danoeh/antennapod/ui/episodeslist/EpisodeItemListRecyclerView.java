@@ -11,6 +11,7 @@ import androidx.core.util.Pair;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import de.danoeh.antennapod.R;
+import de.danoeh.antennapod.activity.MainActivity;
 
 public class EpisodeItemListRecyclerView extends RecyclerView {
     private LinearLayoutManager layoutManager;
@@ -36,6 +37,12 @@ public class EpisodeItemListRecyclerView extends RecyclerView {
         setLayoutManager(layoutManager);
         setHasFixedSize(true);
         setClipToPadding(false);
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        MainActivity.setBottomClearance(this, 0);
     }
 
     @Override

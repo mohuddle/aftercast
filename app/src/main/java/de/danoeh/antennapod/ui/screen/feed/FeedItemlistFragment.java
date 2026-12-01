@@ -237,14 +237,13 @@ public class FeedItemlistFragment extends Fragment implements AdapterView.OnItem
         boolean hasMorePages = feed != null && feed.isPaged() && feed.getNextPageLink() != null;
         boolean pageLoaderVisible = viewBinding.recyclerView.isScrolledToBottom() && hasMorePages;
         nextPageLoader.getRoot().setVisibility(pageLoaderVisible ? View.VISIBLE : View.GONE);
-        int paddingBottom = 0;
+        int extra = 0;
         if (adapter.inActionMode()) {
-            paddingBottom = (int) getResources().getDimension(R.dimen.floating_select_menu_height);
+            extra = (int) getResources().getDimension(R.dimen.floating_select_menu_height);
         } else if (pageLoaderVisible) {
-            paddingBottom = nextPageLoader.getRoot().getMeasuredHeight();
+            extra = nextPageLoader.getRoot().getMeasuredHeight();
         }
-        viewBinding.recyclerView.setPadding(viewBinding.recyclerView.getPaddingLeft(), 0,
-                viewBinding.recyclerView.getPaddingRight(), paddingBottom);
+        MainActivity.setBottomClearance(viewBinding.recyclerView, extra);
     }
 
     @Override

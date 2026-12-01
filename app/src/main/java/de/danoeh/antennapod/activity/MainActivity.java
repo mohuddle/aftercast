@@ -1,8 +1,15 @@
 package de.danoeh.antennapod.activity;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.animation.AnimatorSet;
+import android.animation.ObjectAnimator;
+import android.content.Context;
+import android.content.ContextWrapper;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
+import android.graphics.Rect;
 import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Bundle;
@@ -10,8 +17,11 @@ import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.MenuItem;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
+import android.view.animation.AccelerateDecelerateInterpolator;
 import android.widget.EditText;
 import android.widget.RelativeLayout;
 import androidx.activity.OnBackPressedCallback;
@@ -24,10 +34,12 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentContainerView;
 import androidx.fragment.app.FragmentManager;
+import androidx.core.widget.NestedScrollView;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.work.WorkInfo;
@@ -76,13 +88,17 @@ import de.danoeh.antennapod.ui.screen.drawer.NavigationNames;
 import de.danoeh.antennapod.ui.screen.episode.ItemPagerFragment;
 import de.danoeh.antennapod.ui.screen.feed.FeedItemlistFragment;
 import de.danoeh.antennapod.ui.screen.home.HomeFragment;
+import de.danoeh.antennapod.ui.episodeslist.EpisodeItemListRecyclerView;
+import de.danoeh.antennapod.ui.screen.playback.NowPlayingButton;
 import de.danoeh.antennapod.ui.screen.playback.audio.AudioPlayerFragment;
+import de.danoeh.antennapod.ui.screen.playback.audio.ExternalPlayerFragment;
 import de.danoeh.antennapod.ui.screen.preferences.PreferenceActivity;
 import de.danoeh.antennapod.ui.screen.queue.QueueFragment;
 import de.danoeh.antennapod.ui.screen.rating.RatingDialogManager;
 import de.danoeh.antennapod.ui.screen.subscriptions.SubscriptionFragment;
 import de.danoeh.antennapod.ui.statistics.StatisticsFragment;
 import de.danoeh.antennapod.ui.view.BottomSheetBackPressedCallback;
+import de.danoeh.antennapod.ui.view.FloatingSelectMenu;
 import de.danoeh.antennapod.ui.view.LockableBottomSheetBehavior;
 import org.apache.commons.lang3.ArrayUtils;
 import org.greenrobot.eventbus.EventBus;
@@ -90,6 +106,7 @@ import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Objects;
 
@@ -117,6 +134,27 @@ public class MainActivity extends CastEnabledActivity implements NavigationToolb
     private final RecyclerView.RecycledViewPool recycledViewPool = new RecyclerView.RecycledViewPool();
     private int lastTheme = 0;
     private Insets systemBarInsets = Insets.NONE;
+    private NowPlayingButton nowPlayingButton;
+
+    private View nowPlayingAnchor;
+    private float sheetOffset;
+    private boolean imeVisible;
+    private boolean circleWanted;
+    private Animator circleAnimator;
+    private static final int NAV_SCROLL_SLOP_PX = 4;
+    private final Map<View, Integer> navScrollOffsets = new IdentityHashMap<>();
+    private int navScrollDirection;
+    private boolean navScrollAtTop;
+    private final RecyclerView.OnScrollListener navRecyclerScrollListener = new RecyclerView.OnScrollListener() {
+        @Override
+        public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+            if (dy == 0 || recyclerView.getScrollState() == RecyclerView.SCROLL_STATE_IDLE) {
+                return;
+            }
+            onContentScrolled();
+        }
+    };
+    private final ViewTreeObserver.OnScrollChangedListener navScrollListener = this::onContentScrolled;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -158,6 +196,9 @@ public class MainActivity extends CastEnabledActivity implements NavigationToolb
             bottomNavigation = null;
             setNavDrawerSize();
         }
+        nowPlayingButton = findViewById(R.id.nowPlayingButton);
+        nowPlayingAnchor = findViewById(R.id.nowPlayingAnchor);
+        wireNowPlaying();
         openDefaultPageBackPressedCallback = new OpenDefaultPageBackPressedCallback();
         if (drawerLayout != null) {
             drawerLayout.addDrawerListener(new DrawerLayout.SimpleDrawerListener() {
@@ -176,6 +217,11 @@ public class MainActivity extends CastEnabledActivity implements NavigationToolb
         // Consume navigation bar insets - we apply them in setPlayerVisible()
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main_view), (v, insets) -> {
             systemBarInsets = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            boolean ime = insets.isVisible(WindowInsetsCompat.Type.ime());
+            if (ime != imeVisible) {
+                imeVisible = ime;
+                applySplitChromeVisibility();
+            }
             updateInsets();
             return new WindowInsetsCompat.Builder(insets)
                     .setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.NONE)
@@ -322,6 +368,11 @@ public class MainActivity extends CastEnabledActivity implements NavigationToolb
 
         @Override
         public void onSlide(@NonNull View view, float slideOffset) {
+            if (Float.isNaN(slideOffset)) {
+                slideOffset = 0f;
+            }
+            sheetOffset = Math.max(0f, slideOffset);
+            applySplitChromeVisibility();
             AudioPlayerFragment audioPlayer = (AudioPlayerFragment) getSupportFragmentManager()
                     .findFragmentByTag(AudioPlayerFragment.TAG);
             if (audioPlayer == null) {
@@ -398,26 +449,297 @@ public class MainActivity extends CastEnabledActivity implements NavigationToolb
         } else {
             getBottomSheet().setState(BottomSheetBehavior.STATE_COLLAPSED);
         }
-        View bottomPaddingView = findViewById(R.id.bottom_padding);
-        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) bottomPaddingView.getLayoutParams();
-        params.height = systemBarInsets.bottom;
-        bottomPaddingView.setLayoutParams(params);
-
-        int externalPlayerHeight = (int) getResources().getDimension(R.dimen.external_player_height);
+        applySplitChromeInsets();
         FragmentContainerView mainView = findViewById(R.id.main_content_view);
-        params = (ViewGroup.MarginLayoutParams) mainView.getLayoutParams();
-        params.setMargins(systemBarInsets.left, 0, systemBarInsets.right, (visible ? externalPlayerHeight : 0));
+        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) mainView.getLayoutParams();
+        params.setMargins(systemBarInsets.left, 0, systemBarInsets.right, 0);
         mainView.setLayoutParams(params);
-        sheetBehavior.setPeekHeight(externalPlayerHeight);
-        sheetBehavior.setHideable(true);
+        sheetBehavior.setPeekHeight(0);
+        sheetBehavior.setHideable(false);
         sheetBehavior.setGestureInsetBottomIgnored(true);
 
         FragmentContainerView playerView = findViewById(R.id.playerFragment);
-        ViewGroup.MarginLayoutParams playerParams = (ViewGroup.MarginLayoutParams) playerView.getLayoutParams();
-        playerParams.setMargins(systemBarInsets.left, 0, systemBarInsets.right, 0);
-        playerView.setLayoutParams(playerParams);
+        if (playerView != null) {
+            ViewGroup.MarginLayoutParams playerParams = (ViewGroup.MarginLayoutParams) playerView.getLayoutParams();
+            playerParams.height = 0;
+            playerParams.setMargins(systemBarInsets.left, 0, systemBarInsets.right, 0);
+            playerView.setLayoutParams(playerParams);
+        }
         RelativeLayout playerContent = findViewById(R.id.playerContent);
-        playerContent.setPadding(systemBarInsets.left, systemBarInsets.top, systemBarInsets.right, 0);
+        if (playerContent != null) {
+            playerContent.setPadding(systemBarInsets.left, systemBarInsets.top, systemBarInsets.right, 0);
+        }
+        setCircleWanted(visible);
+        applyContentClearance(mainView);
+    }
+
+    public int getSplitChromeClearance() {
+        int size = getResources().getDimensionPixelSize(R.dimen.now_playing_size);
+        int extra = getResources().getDimensionPixelSize(R.dimen.split_chrome_bottom_extra);
+        int slack = getResources().getDimensionPixelSize(R.dimen.split_chrome_list_slack);
+        return size + extra + systemBarInsets.bottom + slack;
+    }
+
+    public static int splitChromeClearance(Context context) {
+        MainActivity activity = findMainActivity(context);
+        if (activity == null) {
+            return 0;
+        }
+        return activity.getSplitChromeClearance();
+    }
+
+    /** Bottom padding for a scrolling list. {@code extra} is added above the chrome, for a select menu or loader. */
+    public static void setBottomClearance(View view, int extra) {
+        if (view == null) {
+            return;
+        }
+        int base = splitChromeClearance(view.getContext());
+        if (view instanceof ViewGroup group) {
+            group.setClipToPadding(false);
+        }
+        view.setPadding(view.getPaddingLeft(), view.getPaddingTop(), view.getPaddingRight(),
+                base + Math.max(0, extra));
+        view.setTag(R.id.split_chrome_padding, base);
+    }
+
+    public void showPillPlayer(String title, boolean showPlay, boolean video, int progress) {
+        if (nowPlayingButton != null) {
+            nowPlayingButton.bind(title, showPlay, video, progress);
+        }
+        setCircleWanted(true);
+    }
+
+    public void setPillPlayerProgress(int progress) {
+        if (nowPlayingButton != null) {
+            nowPlayingButton.setProgress(progress);
+        }
+    }
+
+    private void wireNowPlaying() {
+        if (nowPlayingButton == null) {
+            return;
+        }
+        nowPlayingButton.setListener(new NowPlayingButton.Listener() {
+            @Override
+            public void onToggle() {
+                ExternalPlayerFragment player = findExternalPlayer();
+                if (player == null) {
+                    return;
+                }
+                if (nowPlayingButton.isVideo()) {
+                    player.openPlayer();
+                } else {
+                    player.togglePlayback();
+                }
+            }
+
+            @Override
+            public void onOpen() {
+                ExternalPlayerFragment player = findExternalPlayer();
+                if (player != null && !nowPlayingButton.isVideo()) {
+                    player.openPlayer();
+                }
+            }
+        });
+    }
+
+    private void setCircleWanted(boolean wanted) {
+        if (nowPlayingButton == null || wanted == circleWanted) {
+            return;
+        }
+        circleWanted = wanted;
+        animateCircle(wanted);
+    }
+
+    private void animateCircle(boolean show) {
+        if (circleAnimator != null) {
+            Animator previous = circleAnimator;
+            circleAnimator = null;
+            previous.cancel();
+        }
+        if (show) {
+            nowPlayingButton.setVisibility(View.VISIBLE);
+            nowPlayingButton.setScaleX(0.8f);
+            nowPlayingButton.setScaleY(0.8f);
+            nowPlayingButton.setAlpha(0f);
+        } else if (nowPlayingButton.getVisibility() != View.VISIBLE) {
+            return;
+        }
+        float end = show ? 1f : 0f;
+        float endScale = show ? 1f : 0.8f;
+        AnimatorSet set = new AnimatorSet();
+        set.playTogether(
+                ObjectAnimator.ofFloat(nowPlayingButton, View.ALPHA, end),
+                ObjectAnimator.ofFloat(nowPlayingButton, View.SCALE_X, endScale),
+                ObjectAnimator.ofFloat(nowPlayingButton, View.SCALE_Y, endScale));
+        set.setDuration(200);
+        set.setInterpolator(new AccelerateDecelerateInterpolator());
+        set.addListener(new AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(Animator animation) {
+                if (animation != circleAnimator) {
+                    return;
+                }
+                circleAnimator = null;
+                if (!circleWanted) {
+                    nowPlayingButton.setVisibility(View.GONE);
+                }
+            }
+        });
+        circleAnimator = set;
+        set.start();
+    }
+
+    private void applySplitChromeInsets() {
+        View chrome = findViewById(R.id.split_chrome);
+        if (chrome == null) {
+            return;
+        }
+        boolean narrow = getResources().getConfiguration().screenWidthDp < 340;
+        int side = getResources().getDimensionPixelSize(narrow
+                ? R.dimen.split_chrome_side_margin_narrow : R.dimen.split_chrome_side_margin);
+        int extra = getResources().getDimensionPixelSize(R.dimen.split_chrome_bottom_extra);
+        chrome.setPadding(systemBarInsets.left + side, chrome.getPaddingTop(),
+                systemBarInsets.right + side, systemBarInsets.bottom + extra);
+        if (nowPlayingAnchor == null) {
+            return;
+        }
+        int gap = getResources().getDimensionPixelSize(narrow
+                ? R.dimen.split_chrome_gap_narrow : R.dimen.split_chrome_gap);
+        int size = getResources().getDimensionPixelSize(narrow
+                ? R.dimen.now_playing_size_narrow : R.dimen.now_playing_size);
+        int art = getResources().getDimensionPixelSize(narrow
+                ? R.dimen.now_playing_art_size_narrow : R.dimen.now_playing_art_size);
+        ViewGroup.MarginLayoutParams anchorParams = (ViewGroup.MarginLayoutParams) nowPlayingAnchor.getLayoutParams();
+        anchorParams.width = size;
+        anchorParams.height = size;
+        placeNowPlaying(anchorParams, gap);
+        nowPlayingAnchor.setLayoutParams(anchorParams);
+        if (nowPlayingButton != null) {
+            nowPlayingButton.setArtSize(art);
+        }
+    }
+
+    /**
+     * Circle on the right keeps the nav pill on the left. Circle on the left parks the pill on the
+     * right. The pill does not move when the circle hides.
+     */
+    private void placeNowPlaying(ViewGroup.MarginLayoutParams anchorParams, int gap) {
+        View bottomNav = findViewById(R.id.bottomNavigationView);
+        if (!(anchorParams instanceof ConstraintLayout.LayoutParams anchorConstraints)
+                || bottomNav == null
+                || !(bottomNav.getLayoutParams() instanceof ConstraintLayout.LayoutParams navParams)) {
+            anchorParams.setMarginStart(gap);
+            return;
+        }
+        if (UserPreferences.nowPlayingOnLeft()) {
+            navParams.startToStart = ConstraintLayout.LayoutParams.UNSET;
+            navParams.startToEnd = ConstraintLayout.LayoutParams.UNSET;
+            navParams.endToStart = ConstraintLayout.LayoutParams.UNSET;
+            navParams.endToEnd = ConstraintLayout.LayoutParams.PARENT_ID;
+            anchorConstraints.startToStart = ConstraintLayout.LayoutParams.PARENT_ID;
+            anchorConstraints.startToEnd = ConstraintLayout.LayoutParams.UNSET;
+            anchorConstraints.endToEnd = ConstraintLayout.LayoutParams.UNSET;
+            anchorConstraints.endToStart = R.id.bottomNavigationView;
+            anchorConstraints.horizontalBias = 0f;
+            anchorConstraints.setMarginStart(0);
+            anchorConstraints.setMarginEnd(gap);
+        } else {
+            navParams.startToStart = ConstraintLayout.LayoutParams.PARENT_ID;
+            navParams.startToEnd = ConstraintLayout.LayoutParams.UNSET;
+            navParams.endToStart = ConstraintLayout.LayoutParams.UNSET;
+            navParams.endToEnd = ConstraintLayout.LayoutParams.UNSET;
+            anchorConstraints.startToStart = ConstraintLayout.LayoutParams.UNSET;
+            anchorConstraints.startToEnd = R.id.bottomNavigationView;
+            anchorConstraints.endToEnd = ConstraintLayout.LayoutParams.PARENT_ID;
+            anchorConstraints.endToStart = ConstraintLayout.LayoutParams.UNSET;
+            anchorConstraints.horizontalBias = 1f;
+            anchorConstraints.setMarginStart(gap);
+            anchorConstraints.setMarginEnd(0);
+        }
+        bottomNav.setLayoutParams(navParams);
+    }
+
+    private void applySplitChromeVisibility() {
+        View chrome = findViewById(R.id.split_chrome);
+        if (chrome == null) {
+            return;
+        }
+        if (imeVisible || sheetOffset > 0.25f) {
+            chrome.setVisibility(View.INVISIBLE);
+            chrome.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            return;
+        }
+        chrome.setVisibility(View.VISIBLE);
+        chrome.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+        chrome.setAlpha(1f - Math.min(1f, sheetOffset / 0.25f));
+    }
+
+    private void applyContentClearance(View view) {
+        if (view == null) {
+            return;
+        }
+        if (view instanceof EpisodeItemListRecyclerView
+                || view.getId() == R.id.homeScrollView
+                || view.getId() == R.id.subscriptions_grid) {
+            adjustBottomPadding(view);
+        }
+        if (view instanceof FloatingSelectMenu || view.getId() == R.id.subscriptions_add) {
+            ViewGroup.LayoutParams params = view.getLayoutParams();
+            if (params instanceof ViewGroup.MarginLayoutParams marginParams) {
+                int base = getSplitChromeClearance();
+                if (marginParams.bottomMargin != base) {
+                    marginParams.bottomMargin = base;
+                    view.setLayoutParams(marginParams);
+                }
+            }
+        }
+        if (view instanceof ViewGroup group) {
+            for (int i = 0; i < group.getChildCount(); i++) {
+                applyContentClearance(group.getChildAt(i));
+            }
+        }
+    }
+
+    private void adjustBottomPadding(View view) {
+        int base = getSplitChromeClearance();
+        Object tag = view.getTag(R.id.split_chrome_padding);
+        int extra = 0;
+        if (tag instanceof Integer previous) {
+            extra = view.getPaddingBottom() - previous;
+            if (extra < 0) {
+                extra = 0;
+            }
+        }
+        int target = base + extra;
+        if (view.getPaddingBottom() != target) {
+            if (view instanceof ViewGroup group) {
+                group.setClipToPadding(false);
+            }
+            view.setPadding(view.getPaddingLeft(), view.getPaddingTop(), view.getPaddingRight(), target);
+        }
+        view.setTag(R.id.split_chrome_padding, base);
+    }
+
+    private static MainActivity findMainActivity(Context context) {
+        Context current = context;
+        while (current instanceof ContextWrapper) {
+            if (current instanceof MainActivity activity) {
+                return activity;
+            }
+            current = ((ContextWrapper) current).getBaseContext();
+        }
+        return null;
+    }
+
+    private ExternalPlayerFragment findExternalPlayer() {
+        Fragment audio = getSupportFragmentManager().findFragmentByTag(AudioPlayerFragment.TAG);
+        if (!(audio instanceof AudioPlayerFragment)) {
+            return null;
+        }
+        Fragment external = ((AudioPlayerFragment) audio).getChildFragmentManager()
+                .findFragmentByTag(ExternalPlayerFragment.TAG);
+        return external instanceof ExternalPlayerFragment player ? player : null;
     }
 
     public RecyclerView.RecycledViewPool getRecycledViewPool() {
@@ -597,8 +919,99 @@ public class MainActivity extends CastEnabledActivity implements NavigationToolb
     }
 
     @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (bottomNavigation != null && ev.getActionMasked() == MotionEvent.ACTION_DOWN
+                && isNavScrollRegion(ev)) {
+            watchNavScrollables(findViewById(R.id.main_content_view));
+        }
+        return super.dispatchTouchEvent(ev);
+    }
+
+    private boolean isNavScrollRegion(MotionEvent ev) {
+        if (containsRaw(findViewById(R.id.split_chrome), ev)
+                || containsRaw(findViewById(R.id.bottomNavigationView), ev)
+                || containsRaw(findViewById(R.id.nowPlayingButton), ev)) {
+            return false;
+        }
+        View player = findViewById(R.id.audioplayerFragment);
+        return player == null || player.getVisibility() != View.VISIBLE || !containsRaw(player, ev);
+    }
+
+    private boolean containsRaw(View view, MotionEvent ev) {
+        if (view == null || view.getVisibility() != View.VISIBLE) {
+            return false;
+        }
+        Rect rect = new Rect();
+        return view.getGlobalVisibleRect(rect) && rect.contains((int) ev.getRawX(), (int) ev.getRawY());
+    }
+
+    private void onContentScrolled() {
+        if (bottomNavigation == null || bottomNavigation.isAdjustingSize()) {
+            navScrollOffsets.clear();
+            return;
+        }
+        navScrollDirection = 0;
+        navScrollAtTop = true;
+        readScrollPosition(findViewById(R.id.main_content_view));
+        if (navScrollAtTop || navScrollDirection < 0) {
+            bottomNavigation.setCollapsed(false);
+        } else if (navScrollDirection > 0) {
+            bottomNavigation.setCollapsed(true);
+        }
+    }
+
+    private void readScrollPosition(View view) {
+        if (view instanceof NestedScrollView scrollView) {
+            recordScrollOffset(scrollView, scrollView.getScrollY());
+        } else if (view instanceof RecyclerView recyclerView && scrollsVertically(recyclerView)) {
+            recordScrollOffset(recyclerView, recyclerView.computeVerticalScrollOffset());
+        } else if (view instanceof ViewGroup group) {
+            for (int i = 0; i < group.getChildCount(); i++) {
+                readScrollPosition(group.getChildAt(i));
+            }
+        }
+    }
+
+    private void recordScrollOffset(View view, int offset) {
+        Integer previous = navScrollOffsets.put(view, offset);
+        if (previous != null) {
+            int delta = offset - previous;
+            if (delta > NAV_SCROLL_SLOP_PX) {
+                navScrollDirection = 1;
+            } else if (delta < -NAV_SCROLL_SLOP_PX) {
+                navScrollDirection = -1;
+            }
+        }
+        if (offset > NAV_SCROLL_SLOP_PX) {
+            navScrollAtTop = false;
+        }
+    }
+
+    private boolean scrollsVertically(RecyclerView recyclerView) {
+        return recyclerView.canScrollVertically(-1) || recyclerView.canScrollVertically(1);
+    }
+
+    private void watchNavScrollables(View view) {
+        if (view instanceof RecyclerView recyclerView) {
+            if (recyclerView.getTag(R.id.nav_scroll_watch) == null) {
+                recyclerView.setTag(R.id.nav_scroll_watch, Boolean.TRUE);
+                recyclerView.addOnScrollListener(navRecyclerScrollListener);
+            }
+        } else if (view instanceof ViewGroup group) {
+            for (int i = 0; i < group.getChildCount(); i++) {
+                watchNavScrollables(group.getChildAt(i));
+            }
+        }
+    }
+
+    @Override
     public void onStart() {
         super.onStart();
+        View content = findViewById(R.id.main_content_view);
+        ViewTreeObserver observer = content.getViewTreeObserver();
+        if (observer.isAlive()) {
+            observer.addOnScrollChangedListener(navScrollListener);
+        }
         EventBus.getDefault().register(this);
         new RatingDialogManager(this).showIfNeeded();
         getOnBackPressedDispatcher().addCallback(this, openDefaultPageBackPressedCallback);
@@ -614,6 +1027,8 @@ public class MainActivity extends CastEnabledActivity implements NavigationToolb
         if (lastTheme != ThemeSwitcher.getNoTitleTheme(this)
                 || hasBottomNavigation != UserPreferences.isBottomNavigationEnabled()) {
             restartActivity();
+        } else {
+            applySplitChromeInsets();
         }
         if (UserPreferences.getHiddenDrawerItems().contains(NavDrawerFragment.getLastNavFragment(this))) {
             loadFragment(UserPreferences.getDefaultPage(), null);
@@ -629,6 +1044,11 @@ public class MainActivity extends CastEnabledActivity implements NavigationToolb
     @Override
     protected void onStop() {
         super.onStop();
+        View content = findViewById(R.id.main_content_view);
+        ViewTreeObserver observer = content.getViewTreeObserver();
+        if (observer.isAlive()) {
+            observer.removeOnScrollChangedListener(navScrollListener);
+        }
         EventBus.getDefault().unregister(this);
     }
 
@@ -695,19 +1115,22 @@ public class MainActivity extends CastEnabledActivity implements NavigationToolb
         Snackbar snackbar;
         if (getBottomSheet().getState() == BottomSheetBehavior.STATE_EXPANDED) {
             snackbar = Snackbar.make(findViewById(android.R.id.content), event.message, Snackbar.LENGTH_LONG);
-            if (findViewById(R.id.bottomNavigationView).getVisibility() == View.VISIBLE) {
-                snackbar.setAnchorView(findViewById(R.id.bottomNavigationView));
-            }
+            anchorSnackbarAbovePlayer(snackbar);
         } else {
             snackbar = Snackbar.make(findViewById(R.id.main_content_view), event.message, Snackbar.LENGTH_LONG);
-            if (findViewById(R.id.audioplayerFragment).getVisibility() == View.VISIBLE) {
-                snackbar.setAnchorView(findViewById(R.id.audioplayerFragment));
-            }
+            anchorSnackbarAbovePlayer(snackbar);
         }
         snackbar.show();
 
         if (event.action != null) {
             snackbar.setAction(event.actionText, v -> event.action.accept(this));
+        }
+    }
+
+    private void anchorSnackbarAbovePlayer(Snackbar snackbar) {
+        View chrome = findViewById(R.id.split_chrome);
+        if (chrome != null && chrome.getVisibility() == View.VISIBLE) {
+            snackbar.setAnchorView(chrome);
         }
     }
 
