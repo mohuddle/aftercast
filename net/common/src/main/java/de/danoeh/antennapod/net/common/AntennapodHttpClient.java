@@ -22,8 +22,9 @@ import java.util.concurrent.TimeUnit;
  */
 public class AntennapodHttpClient {
     private static final String TAG = "AntennapodHttpClient";
-    private static final int CONNECTION_TIMEOUT = 10000;
-    private static final int READ_TIMEOUT = 30000;
+    private static final int CONNECTION_TIMEOUT = 8_000;
+    private static final int READ_TIMEOUT = 30_000;
+    private static final int CALL_TIMEOUT = 60_000;
     private static final int MAX_CONNECTIONS = 8;
     private static File cacheDirectory;
     private static ProxyConfig proxyConfig;
@@ -74,6 +75,8 @@ public class AntennapodHttpClient {
         builder.connectTimeout(CONNECTION_TIMEOUT, TimeUnit.MILLISECONDS);
         builder.readTimeout(READ_TIMEOUT, TimeUnit.MILLISECONDS);
         builder.writeTimeout(READ_TIMEOUT, TimeUnit.MILLISECONDS);
+        // Bound hung calls so a stalled feed host cannot pin a dispatcher thread forever.
+        builder.callTimeout(CALL_TIMEOUT, TimeUnit.MILLISECONDS);
         builder.cache(new Cache(cacheDirectory, 20L * 1000000)); // 20MB
 
         // configure redirects

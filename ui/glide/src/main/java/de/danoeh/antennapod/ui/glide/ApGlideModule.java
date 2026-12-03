@@ -31,15 +31,21 @@ public class ApGlideModule extends AppGlideModule {
 
     @Override
     public void applyOptions(@NonNull Context context, @NonNull GlideBuilder builder) {
+        // RGB_565 halves cover-art memory vs ARGB_8888; podcast art rarely needs an alpha channel.
         builder.setDefaultRequestOptions(new RequestOptions()
-                .format(DecodeFormat.PREFER_ARGB_8888)
-                .diskCacheStrategy(DiskCacheStrategy.ALL));
+                .format(DecodeFormat.PREFER_RGB_565)
+                .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC));
         builder.setLogLevel(Log.WARN);
         @SuppressLint("UsableSpace")
         long spaceAvailable = context.getCacheDir().getUsableSpace();
-        long imageCacheSize = (spaceAvailable > 2 * GIGABYTES) ? (250 * MEGABYTES) : (50 * MEGABYTES);
+        long imageCacheSize = Math.min(
+                (spaceAvailable > 2 * GIGABYTES) ? (100 * MEGABYTES) : (40 * MEGABYTES),
+                100 * MEGABYTES);
         Log.d(TAG, "Free space on cache dir: " + spaceAvailable + ", using image cache size: " + imageCacheSize);
         builder.setDiskCache(new InternalCacheDiskCacheFactory(context, imageCacheSize));
+        // Cap the in-memory bitmap pool so a long listening session does not retain every cover.
+        builder.setMemoryCache(new com.bumptech.glide.load.engine.cache.LruResourceCache(
+                (long) (Runtime.getRuntime().maxMemory() * 0.15)));
     }
 
     @Override

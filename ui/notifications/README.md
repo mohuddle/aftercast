@@ -5,5 +5,8 @@ The icons specified in this module are rasterized to png.
 This is necessary to support old Android versions that do not support VectorDrawables.
 This is only needed for notification icons - for the icons within the app, appcompat handles drawing the vectors.
 
+`ic_notification` / `ic_notification_new` are the Aftercast mic + transcript mark (white alpha),
+not the upstream AntennaPod tower. Status bar, Media3 playback, and always-on display use these.
+
 This module is not meant for all notification handling (this should be done in the respective modules), just generic setup code and icons.
 Actual notification posting is done in each respective module.

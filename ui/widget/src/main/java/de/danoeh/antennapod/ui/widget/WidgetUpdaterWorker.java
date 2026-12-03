@@ -34,7 +34,7 @@ public class WidgetUpdaterWorker extends Worker {
         try {
             updateWidget();
         } catch (final Exception e) {
-            Log.d(TAG, "Failed to update AntennaPod widget: ", e);
+            Log.d(TAG, "Failed to update Aftercast widget: ", e);
             return Result.failure();
         }
         return Result.success();

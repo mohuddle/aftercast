@@ -14,6 +14,8 @@ import androidx.annotation.RawRes;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MediaMetadata;
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.DecodeFormat;
+import com.bumptech.glide.request.RequestOptions;
 import com.google.common.collect.ImmutableList;
 import de.danoeh.antennapod.model.feed.Feed;
 import de.danoeh.antennapod.model.feed.FeedItem;
@@ -66,14 +68,23 @@ public class MediaItemAdapter {
             metadataBuilder.setArtist(feedMedia.getFeedTitle());
         }
         if (!forBrowse) {
-            int iconSize = (int) (128 * context.getResources().getDisplayMetrics().density);
+            // Cap session artwork so lock-screen / AOD bitmaps stay cheap in memory.
+            int iconSize = Math.min(
+                    (int) (96 * context.getResources().getDisplayMetrics().density),
+                    320);
             Bitmap bitmap = loadArtworkBitmap(context, playable, iconSize);
             if (bitmap != null) {
-                ByteArrayOutputStream bos = new ByteArrayOutputStream();
-                bitmap.compress(Bitmap.CompressFormat.JPEG, 80, bos);
-                // media3 prefers artworkData over artworkUri for local playback.
-                // Chromecast ignores artworkData and needs artworkUri.
-                metadataBuilder.setArtworkData(bos.toByteArray(), MediaMetadata.PICTURE_TYPE_FRONT_COVER);
+                ByteArrayOutputStream bos = new ByteArrayOutputStream(16 * 1024);
+                try {
+                    bitmap.compress(Bitmap.CompressFormat.JPEG, 72, bos);
+                    // media3 prefers artworkData over artworkUri for local playback.
+                    // Chromecast ignores artworkData and needs artworkUri.
+                    metadataBuilder.setArtworkData(bos.toByteArray(), MediaMetadata.PICTURE_TYPE_FRONT_COVER);
+                } finally {
+                    if (!bitmap.isRecycled()) {
+                        bitmap.recycle();
+                    }
+                }
             }
         }
         if (playable.getImageLocation() != null && playable.getImageLocation().startsWith("http")) {
@@ -110,11 +121,15 @@ public class MediaItemAdapter {
                 .build();
     }
 
+    private static final RequestOptions ARTWORK_OPTIONS = new RequestOptions()
+            .format(DecodeFormat.PREFER_RGB_565);
+
     private static Bitmap loadArtworkBitmap(Context context, Playable playable, int iconSize) {
         try {
             String imageLocation = playable.getImageLocation();
             return Glide.with(context)
                     .asBitmap()
+                    .apply(ARTWORK_OPTIONS)
                     .onlyRetrieveFromCache(imageLocation != null && imageLocation.startsWith("http"))
                     .load(imageLocation)
                     .submit(iconSize, iconSize)
@@ -136,6 +151,7 @@ public class MediaItemAdapter {
         try {
             return Glide.with(context)
                     .asBitmap()
+                    .apply(ARTWORK_OPTIONS)
                     .onlyRetrieveFromCache(fallback.startsWith("http"))
                     .load(fallback)
                     .submit(iconSize, iconSize)
@@ -152,9 +168,12 @@ public class MediaItemAdapter {
 
         Bitmap bitmap = null;
         try {
-            int iconSize = (int) (128 * context.getResources().getDisplayMetrics().density);
+            int iconSize = Math.min(
+                    (int) (96 * context.getResources().getDisplayMetrics().density),
+                    320);
             bitmap = Glide.with(context)
                     .asBitmap()
+                    .apply(ARTWORK_OPTIONS)
                     .onlyRetrieveFromCache(true)
                     .load(feed.getImageUrl())
                     .submit(iconSize, iconSize)
@@ -163,9 +182,15 @@ public class MediaItemAdapter {
             Log.e(TAG, "Skipping to load artwork bitmap:" + exception.getMessage());
         }
         if (bitmap != null) {
-            ByteArrayOutputStream bos = new ByteArrayOutputStream();
-            bitmap.compress(Bitmap.CompressFormat.JPEG, 90, bos);
-            metadataBuilder.setArtworkData(bos.toByteArray(), MediaMetadata.PICTURE_TYPE_FRONT_COVER);
+            ByteArrayOutputStream bos = new ByteArrayOutputStream(16 * 1024);
+            try {
+                bitmap.compress(Bitmap.CompressFormat.JPEG, 72, bos);
+                metadataBuilder.setArtworkData(bos.toByteArray(), MediaMetadata.PICTURE_TYPE_FRONT_COVER);
+            } finally {
+                if (!bitmap.isRecycled()) {
+                    bitmap.recycle();
+                }
+            }
         } else if (feed.getImageUrl() != null && feed.getImageUrl().startsWith("http")) {
             metadataBuilder.setArtworkUri(Uri.parse(feed.getImageUrl()));
         }

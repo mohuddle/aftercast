@@ -70,8 +70,10 @@ public class PlaybackServiceNotificationBuilder {
     }
 
     public void loadIcon() {
-        int iconSize = (int) (128 * context.getResources().getDisplayMetrics().density);
-        final RequestOptions options = new RequestOptions().centerCrop();
+        int iconSize = Math.min((int) (96 * context.getResources().getDisplayMetrics().density), 320);
+        final RequestOptions options = new RequestOptions()
+                .centerCrop()
+                .format(com.bumptech.glide.load.DecodeFormat.PREFER_RGB_565);
         try {
             icon = Glide.with(context)
                     .asBitmap()
