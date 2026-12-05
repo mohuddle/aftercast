@@ -9,38 +9,26 @@
         android:pivotY="12"
         android:scaleX="1.42"
         android:scaleY="1.42">
-
     <path
-        android:pathData="M7.6,15.6L10.6,8.4L13.6,15.6"
+        android:pathData="M8.2,9.2L10.8,7.0L10.8,17.0"
         android:fillColor="#00000000"
         android:strokeColor="?attr/action_icon_color"
         android:strokeWidth="1.338"
         android:strokeLineCap="round"
-        android:strokeLineJoin="round"
- />
+        android:strokeLineJoin="round" />
     <path
-        android:pathData="M8.8,12.8H12.4"
+        android:pathData="M13.8,8.2L18.4,15.8"
         android:fillColor="#00000000"
         android:strokeColor="?attr/action_icon_color"
         android:strokeWidth="1.338"
         android:strokeLineCap="round"
-        android:strokeLineJoin="round"
- />
+        android:strokeLineJoin="round" />
     <path
-        android:pathData="M15.4,10.6L17.6,8.4"
+        android:pathData="M18.4,8.2L13.8,15.8"
         android:fillColor="#00000000"
-        android:strokeColor="#FF007FA2"
+        android:strokeColor="?attr/action_icon_color"
         android:strokeWidth="1.338"
         android:strokeLineCap="round"
-        android:strokeLineJoin="round"
- />
-    <path
-        android:pathData="M15.4,8.4L17.6,10.6"
-        android:fillColor="#00000000"
-        android:strokeColor="#FF007FA2"
-        android:strokeWidth="1.338"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
- />
+        android:strokeLineJoin="round" />
     </group>
 </vector>
