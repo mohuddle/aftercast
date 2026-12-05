@@ -91,8 +91,6 @@ public class BottomNavigation {
         bottomNavigationView.setActiveIndicatorLabelPadding(0);
         bottomNavigationView.setLabelVisibilityMode(NavigationBarView.LABEL_VISIBILITY_UNLABELED);
         bottomNavigationView.setItemHorizontalTranslationEnabled(false);
-        bottomNavigationView.setItemIconTintList(null);
-
         GradientDrawable background = new GradientDrawable();
         background.setCornerRadius(context.getResources().getDimension(R.dimen.nav_pill_corner_radius));
         background.setColor(ThemeUtils.getColorFromAttr(context,

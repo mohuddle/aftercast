@@ -46,7 +46,7 @@
         app:itemActiveIndicatorStyle="@style/Widget.Aftercast.BottomNav.ActiveIndicator"
         app:itemHorizontalTranslationEnabled="false"
         app:itemIconSize="@dimen/nav_icon_size"
-        app:itemIconTint="@null"
+        app:itemIconTint="@color/bottom_nav_icon"
         app:itemPaddingBottom="0dp"
         app:itemPaddingTop="0dp"
         app:itemRippleColor="@android:color/transparent"
