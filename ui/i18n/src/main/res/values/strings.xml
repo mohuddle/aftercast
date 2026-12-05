@@ -315,12 +315,8 @@
     <string name="cancel_transcription">Cancel transcription</string>
     <string name="transcribe_downloading_model">Downloading the transcription model, about %1$d MB…</string>
     <string name="transcription_model_category">Transcription</string>
-    <string name="transcription_model_title">Transcription model</string>
-    <string name="transcription_model_summary">Used the next time you transcribe. Parakeet is the default for English podcasts: about 630 MB, usually much faster than the large Whisper model. Faster and Standard are smaller Whisper sizes. Larger Whisper needs about 900 MB and can be too heavy while audio plays. A model already downloaded stays on the phone.</string>
-    <string name="transcription_model_parakeet">Parakeet, about 630 MB</string>
-    <string name="transcription_model_base">Faster Whisper, about 160 MB</string>
-    <string name="transcription_model_small">Standard Whisper, about 375 MB</string>
-    <string name="transcription_model_medium">Larger Whisper, about 900 MB</string>
+    <string name="transcription_model_title">On-device model</string>
+    <string name="transcription_model_summary">Parakeet TDT 0.6B (about 630 MB). Downloaded the first time you transcribe a downloaded episode, then kept on the phone.</string>
     <string name="transcribe_loading_model">Loading the transcription model…</string>
     <string name="transcribe_progress">Transcribing %1$s of %2$s</string>
     <string name="transcribe_waiting">The first passage will show up in a moment. You can keep listening.</string>

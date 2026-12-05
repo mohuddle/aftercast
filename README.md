@@ -113,8 +113,8 @@ Bug reports and pull requests belong in this repository. See [CONTRIBUTING.md](C
 - **Playback**: Media3
 - **Database**: on-device SQLite for subscriptions, queue, and playback position
 - **Speech library**: [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) 1.13.8, Apache-2.0, vendored at `app/libs/sherpa-onnx-1.13.8.aar`. Source tag [v1.13.8](https://github.com/k2-fsa/sherpa-onnx/releases/tag/v1.13.8)
-- **Speech models**: Downloaded on first use from Hugging Face and checked with SHA-256. Default: [Parakeet TDT 0.6B v2 int8](https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8) (NVIDIA weights, CC BY 4.0). Whisper English int8 sizes remain selectable; original Whisper is MIT ([openai/whisper](https://github.com/openai/whisper))
-- **Recognizer settings**: English, two CPU threads; Whisper uses segment timestamps
+- **Speech model**: [Parakeet TDT 0.6B v2 int8](https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8), downloaded on first use from Hugging Face and checked with SHA-256 (NVIDIA weights, CC BY 4.0)
+- **Recognizer settings**: English, two CPU threads, sherpa `nemo_transducer`
 - **Transcript format**: `{"segments":[{"startTime","endTime","body","speaker"}]}` beside the episode file
 
 A 50-minute episode can take longer than the episode itself on an older phone. Later episodes reuse the model download for the size you picked.

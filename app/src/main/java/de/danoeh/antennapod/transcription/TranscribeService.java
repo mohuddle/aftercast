@@ -22,7 +22,6 @@ import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig;
 import com.k2fsa.sherpa.onnx.OfflineRecognizerResult;
 import com.k2fsa.sherpa.onnx.OfflineStream;
 import com.k2fsa.sherpa.onnx.OfflineTransducerModelConfig;
-import com.k2fsa.sherpa.onnx.OfflineWhisperModelConfig;
 import de.danoeh.antennapod.R;
 import de.danoeh.antennapod.activity.MainActivity;
 import de.danoeh.antennapod.event.TranscribeEvent;
@@ -91,6 +90,12 @@ public class TranscribeService extends android.app.Service {
         Intent intent = new Intent(context, TranscribeService.class);
         intent.setAction(ACTION_CANCEL);
         ContextCompat.startForegroundService(context, intent);
+    }
+
+    /** Forces Parakeet preference and deletes leftover Whisper model files. */
+    public static void cleanupLegacyModels(Context context) {
+        UserPreferences.migrateTranscriptionModelToParakeet();
+        WhisperModelStore.deleteLegacyWhisperModels(context);
     }
 
     /** Milliseconds of this downloaded episode already written to the on-device transcript. */
@@ -200,7 +205,8 @@ public class TranscribeService extends android.app.Service {
                 succeed(mediaId, duration);
                 return;
             }
-            WhisperModelStore.Spec spec = WhisperModelStore.specFor(UserPreferences.getTranscriptionModel());
+            UserPreferences.migrateTranscriptionModelToParakeet();
+            WhisperModelStore.Spec spec = WhisperModelStore.spec();
             Log.i(TAG, "Using transcription model " + spec.id);
             String downloading = getString(R.string.transcribe_downloading_model, spec.approxMegabytes);
             update(mediaId, TranscribeEvent.State.DOWNLOADING, 0, duration, downloading, true);
@@ -278,30 +284,18 @@ public class TranscribeService extends android.app.Service {
     }
 
     private OfflineRecognizer createRecognizer(File directory, WhisperModelStore.Spec spec) {
+        OfflineTransducerModelConfig transducer = new OfflineTransducerModelConfig();
+        transducer.setEncoder(new File(directory, spec.encoder.name).getAbsolutePath());
+        transducer.setDecoder(new File(directory, spec.decoder.name).getAbsolutePath());
+        transducer.setJoiner(new File(directory, spec.joiner.name).getAbsolutePath());
+
         OfflineModelConfig model = new OfflineModelConfig();
+        model.setTransducer(transducer);
         model.setTokens(new File(directory, spec.tokens.name).getAbsolutePath());
         model.setNumThreads(2);
         model.setDebug(false);
         model.setProvider("cpu");
-        if (spec.family == WhisperModelStore.Family.NEMO_TRANSDUCER) {
-            OfflineTransducerModelConfig transducer = new OfflineTransducerModelConfig();
-            transducer.setEncoder(new File(directory, spec.encoder.name).getAbsolutePath());
-            transducer.setDecoder(new File(directory, spec.decoder.name).getAbsolutePath());
-            transducer.setJoiner(new File(directory, spec.joiner.name).getAbsolutePath());
-            model.setTransducer(transducer);
-            model.setModelType("nemo_transducer");
-        } else {
-            OfflineWhisperModelConfig whisper = new OfflineWhisperModelConfig();
-            whisper.setEncoder(new File(directory, spec.encoder.name).getAbsolutePath());
-            whisper.setDecoder(new File(directory, spec.decoder.name).getAbsolutePath());
-            whisper.setLanguage("en");
-            whisper.setTask("transcribe");
-            whisper.setTailPaddings(1000);
-            whisper.setEnableTokenTimestamps(false);
-            whisper.setEnableSegmentTimestamps(true);
-            model.setWhisper(whisper);
-            model.setModelType("whisper");
-        }
+        model.setModelType("nemo_transducer");
 
         FeatureConfig features = new FeatureConfig();
         features.setSampleRate(PcmWindow.SAMPLE_RATE);

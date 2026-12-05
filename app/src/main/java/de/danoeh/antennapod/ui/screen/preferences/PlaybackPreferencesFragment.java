@@ -10,6 +10,7 @@ import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import de.danoeh.antennapod.R;
 import de.danoeh.antennapod.storage.preferences.UserPreferences;
+import de.danoeh.antennapod.transcription.TranscribeService;
 import de.danoeh.antennapod.ui.preferences.screen.AnimatedPreferenceFragment;
 import de.danoeh.antennapod.ui.screen.feed.preferences.SkipPreferenceDialog;
 import de.danoeh.antennapod.ui.screen.playback.VariableSpeedDialog;
@@ -24,6 +25,7 @@ public class PlaybackPreferencesFragment extends AnimatedPreferenceFragment {
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         addPreferencesFromResource(R.xml.preferences_playback);
+        TranscribeService.cleanupLegacyModels(requireContext());
 
         setupPlaybackScreen();
         buildSmartMarkAsPlayedPreference();

@@ -49,9 +49,6 @@ public abstract class UserPreferences {
     public static final String PREF_TINTED_COLORS = "prefTintedColors";
     public static final String PREF_APP_ICON = "prefAppIcon";
     public static final String PREF_TRANSCRIPTION_MODEL = "prefTranscriptionModel";
-    public static final String TRANSCRIPTION_MODEL_BASE = "base";
-    public static final String TRANSCRIPTION_MODEL_SMALL = "small";
-    public static final String TRANSCRIPTION_MODEL_MEDIUM = "medium";
     public static final String TRANSCRIPTION_MODEL_PARAKEET = "parakeet";
     public static final String APP_ICON_TEAL = "teal";
     public static final String PREF_HIDDEN_DRAWER_ITEMS = "prefHiddenDrawerItems";
@@ -160,6 +157,7 @@ public abstract class UserPreferences {
 
         UserPreferences.context = context.getApplicationContext();
         UserPreferences.prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        migrateTranscriptionModelToParakeet();
 
         createNoMediaFile();
     }
@@ -197,15 +195,17 @@ public abstract class UserPreferences {
         return prefs.getBoolean(PREF_THEME_BLACK, false);
     }
 
-    /** ASR model used the next time a transcription starts. Parakeet is the default. */
-    public static String getTranscriptionModel() {
-        String value = prefs.getString(PREF_TRANSCRIPTION_MODEL, TRANSCRIPTION_MODEL_PARAKEET);
-        if (TRANSCRIPTION_MODEL_BASE.equals(value)
-                || TRANSCRIPTION_MODEL_SMALL.equals(value)
-                || TRANSCRIPTION_MODEL_MEDIUM.equals(value)
-                || TRANSCRIPTION_MODEL_PARAKEET.equals(value)) {
-            return value;
+    /** Forces the transcription preference to Parakeet (only supported model). */
+    public static void migrateTranscriptionModelToParakeet() {
+        String value = prefs.getString(PREF_TRANSCRIPTION_MODEL, null);
+        if (!TRANSCRIPTION_MODEL_PARAKEET.equals(value)) {
+            prefs.edit().putString(PREF_TRANSCRIPTION_MODEL, TRANSCRIPTION_MODEL_PARAKEET).apply();
         }
+    }
+
+    /** ASR model id. Always Parakeet. */
+    public static String getTranscriptionModel() {
+        migrateTranscriptionModelToParakeet();
         return TRANSCRIPTION_MODEL_PARAKEET;
     }
 

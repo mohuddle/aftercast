@@ -127,12 +127,6 @@
         license="Apache 2.0"
         licenseText="LICENSE_APACHE-2.0.txt" />
     <library
-        name="Whisper small English"
-        author="OpenAI"
-        website="https://github.com/openai/whisper"
-        license="MIT"
-        licenseText="LICENSE_WHISPER.txt" />
-    <library
         name="NVIDIA Parakeet TDT 0.6B v2"
         author="NVIDIA"
         website="https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2"
