@@ -1,7 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="48dp"
     android:height="48dp"
-    android:viewportHeight="24.0"
-    android:viewportWidth="24.0">
-    <path android:fillColor="?attr/action_icon_color" android:pathData="M4,18l8.5,-6L4,6v12zM13,6v12l8.5,-6L13,6z"/>
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M5.2,17A8,8 0,0 0,18.8 17"
+        android:strokeWidth="1.5"
+        android:strokeColor="?attr/action_icon_color"
+        android:fillColor="#00000000"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M16.4,14.6L19,17L16.4,19.4"
+        android:strokeWidth="1.5"
+        android:strokeColor="?attr/action_icon_color"
+        android:fillColor="#00000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M7.2,14.8L6.4,13.2"
+        android:strokeWidth="1.4"
+        android:strokeColor="?attr/action_icon_color"
+        android:fillColor="#00000000"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M12,9.6L12,11.2"
+        android:strokeWidth="1.4"
+        android:strokeColor="?attr/action_icon_color"
+        android:fillColor="#00000000"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M16.8,14.8L17.6,13.2"
+        android:strokeWidth="1.4"
+        android:strokeColor="?attr/action_icon_color"
+        android:fillColor="#00000000"
+        android:strokeLineCap="round" />
 </vector>
