@@ -157,17 +157,6 @@
                     app:srcCompat="@drawable/ic_play_48dp"
                     tools:srcCompat="@drawable/ic_play_48dp" />
 
-                <de.danoeh.antennapod.ui.common.CircularProgressBar
-                    android:layout_width="@dimen/audioplayer_playercontrols_length_big"
-                    android:layout_height="@dimen/audioplayer_playercontrols_length_big"
-                    android:layout_centerHorizontal="true"
-                    android:layout_centerVertical="true"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginLeft="16dp"
-                    android:layout_marginEnd="16dp"
-                    android:layout_marginRight="16dp"
-                    app:foregroundColor="?attr/action_icon_color" />
-
                 <ProgressBar
                     android:id="@+id/progLoading"
                     android:layout_width="@dimen/audioplayer_playercontrols_length_big"
@@ -189,6 +178,8 @@
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/rewind_label"
                     android:scaleType="fitCenter"
+                    android:tint="@null"
+                    app:tint="@null"
                     app:srcCompat="@drawable/ic_fast_rewind"
                     tools:srcCompat="@drawable/ic_fast_rewind" />
 
@@ -218,7 +209,8 @@
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/playback_speed"
                     android:scaleType="fitCenter"
-                    app:foregroundColor="?attr/action_icon_color"
+                    android:tint="@null"
+                    app:tint="@null"
                     app:srcCompat="@drawable/ic_playback_speed" />
 
                 <TextView
@@ -248,6 +240,8 @@
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/fast_forward_label"
                     android:scaleType="fitCenter"
+                    android:tint="@null"
+                    app:tint="@null"
                     app:srcCompat="@drawable/ic_fast_forward"
                     tools:srcCompat="@drawable/ic_fast_forward" />
 
@@ -276,6 +270,8 @@
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/skip_episode_label"
                     android:scaleType="fitCenter"
+                    android:tint="@null"
+                    app:tint="@null"
                     app:srcCompat="@drawable/ic_skip_48dp"
                     tools:srcCompat="@drawable/ic_skip_48dp" />
 

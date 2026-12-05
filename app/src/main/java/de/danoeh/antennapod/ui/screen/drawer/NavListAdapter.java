@@ -13,6 +13,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
+import androidx.core.widget.ImageViewCompat;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
@@ -212,6 +213,7 @@ public class NavListAdapter extends RecyclerView.Adapter<NavListAdapter.Holder>
         }
 
         holder.image.setImageResource(NavigationNames.getDrawable(fragmentTags.get(position)));
+        ImageViewCompat.setImageTintList(holder.image, null);
     }
 
     private void bindSectionDivider(DividerHolder holder) {
