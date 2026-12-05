@@ -5,35 +5,16 @@
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:pathData="M5,5H19V19H5Z"
-        android:strokeWidth="1.5"
-        android:strokeColor="?attr/action_icon_color"
-        android:fillColor="#00000000"
-        android:strokeLineJoin="round" />
+        android:pathData="M12,2.9C16.95,2.9 20.7,6.55 20.7,11.15C20.7,14.85 18.15,17.95 14.55,19.05L9.85,21.35C9.55,21.5 9.2,21.25 9.3,20.9L10.15,18.55C7.05,17.25 4.9,14.45 4.9,11.15C4.9,6.55 8.65,2.9 12,2.9ZM12,6.15C13.15,6.15 14.05,7.05 14.05,8.2V11.05C14.05,12.2 13.15,13.1 12,13.1C10.85,13.1 9.95,12.2 9.95,11.05V8.2C9.95,7.05 10.85,6.15 12,6.15ZM11.35,13.1H12.65V15.55H11.35ZM10.2,15.55H13.8V16.35H10.2Z"
+        android:fillColor="?attr/action_icon_color"
+        android:fillType="evenOdd"
+ />
     <path
-        android:pathData="M5,9.67H19"
-        android:strokeWidth="1.25"
-        android:strokeColor="?attr/action_icon_color"
-        android:fillColor="#00000000" />
+        android:pathData="M7.0,8.3A1.15,1.15 0,1 1,7.0,10.6A1.15,1.15 0,1 1,7.0,8.3Z"
+        android:fillColor="?attr/action_icon_color"
+ />
     <path
-        android:pathData="M5,14.33H19"
-        android:strokeWidth="1.25"
-        android:strokeColor="?attr/action_icon_color"
-        android:fillColor="#00000000" />
-    <path
-        android:pathData="M9.67,5V19"
-        android:strokeWidth="1.25"
-        android:strokeColor="?attr/action_icon_color"
-        android:fillColor="#00000000" />
-    <path
-        android:pathData="M14.33,5V19"
-        android:strokeWidth="1.25"
-        android:strokeColor="?attr/action_icon_color"
-        android:fillColor="#00000000" />
-    <path
-        android:pathData="M10.4,10.4H13.6V13.6H10.4Z"
-        android:strokeWidth="1.4"
-        android:strokeColor="?attr/action_icon_color"
-        android:fillColor="#00000000"
-        android:strokeLineJoin="round" />
+        android:pathData="M17.4,8.5C16.5,8.7 15.85,9.5 15.85,10.45C15.85,11.5 16.65,12.35 17.7,12.45C17.1,12.95 16.3,13.2 15.5,13.2C14.0,13.2 12.85,12.05 12.85,10.55C12.85,9.2 13.8,8.1 15.05,7.85C15.7,8.05 16.7,8.3 17.4,8.5Z"
+        android:fillColor="?attr/action_icon_color"
+ />
 </vector>

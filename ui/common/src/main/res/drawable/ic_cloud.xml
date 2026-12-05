@@ -5,10 +5,16 @@
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:pathData="M8.5,12.5A4,4 0,1 1,15.2 10.2A3.4,3.4 0,1 1,16.8 16.8H8.8A3.3,3.3 0,0 1,8.5 12.5Z"
-        android:strokeWidth="1.5"
-        android:strokeColor="?attr/action_icon_color"
+        android:pathData="M12,2.9C16.95,2.9 20.7,6.55 20.7,11.15C20.7,14.85 18.15,17.95 14.55,19.05L9.85,21.35C9.55,21.5 9.2,21.25 9.3,20.9L10.15,18.55C7.05,17.25 4.9,14.45 4.9,11.15C4.9,6.55 8.65,2.9 12,2.9ZM12,6.15C13.15,6.15 14.05,7.05 14.05,8.2V11.05C14.05,12.2 13.15,13.1 12,13.1C10.85,13.1 9.95,12.2 9.95,11.05V8.2C9.95,7.05 10.85,6.15 12,6.15ZM11.35,13.1H12.65V15.55H11.35ZM10.2,15.55H13.8V16.35H10.2Z"
+        android:fillColor="?attr/action_icon_color"
+        android:fillType="evenOdd"
+ />
+    <path
+        android:pathData="M16.6,7.6C19.0,7.6 20.9,9.5 20.9,11.9C20.9,13.8 19.7,15.4 18.0,16.0L15.8,17.1L16.2,15.7C14.9,15.2 14.0,13.7 14.0,11.9C14.0,9.5 15.4,7.6 16.6,7.6Z"
         android:fillColor="#00000000"
+        android:strokeColor="?attr/action_icon_color"
+        android:strokeWidth="1.35"
         android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
+        android:strokeLineJoin="round"
+ />
 </vector>

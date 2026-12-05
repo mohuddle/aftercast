@@ -5,22 +5,8 @@
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:pathData="M12,3.25A8.75,8.75 0,1 1,3.25 12A8.75,8.75 0,0 1,12 3.25Z"
-        android:strokeWidth="1.5"
-        android:strokeColor="?attr/action_icon_color"
-        android:fillColor="#00000000"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
-    <path
-        android:pathData="M9.5,8.5v7"
-        android:strokeWidth="1.75"
-        android:strokeColor="?attr/action_icon_color"
-        android:fillColor="#00000000"
-        android:strokeLineCap="round" />
-    <path
-        android:pathData="M14.5,8.5v7"
-        android:strokeWidth="1.75"
-        android:strokeColor="?attr/action_icon_color"
-        android:fillColor="#00000000"
-        android:strokeLineCap="round" />
+        android:pathData="M12,2.9C16.95,2.9 20.7,6.55 20.7,11.15C20.7,14.85 18.15,17.95 14.55,19.05L9.85,21.35C9.55,21.5 9.2,21.25 9.3,20.9L10.15,18.55C7.05,17.25 4.9,14.45 4.9,11.15C4.9,6.55 8.65,2.9 12,2.9ZM9.3,7.9H11.05V14.4H9.3ZM12.95,7.9H14.7V14.4H12.95Z"
+        android:fillColor="?attr/action_icon_color"
+        android:fillType="evenOdd"
+ />
 </vector>

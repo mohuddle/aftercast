@@ -1,9 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-  <path
-      android:fillColor="?attr/action_icon_color"
-      android:pathData="M10,20v-6h4v6h5v-8h3L12,3 2,12h3v8z"/>
+    <path
+        android:pathData="M12,2.6C16.2,2.6 19.4,5.7 19.4,9.6C19.4,12.7 17.25,15.35 14.25,16.25L10.35,18.15C10.1,18.28 9.8,18.08 9.88,17.8L10.55,15.9C7.9,14.85 6.1,12.45 6.1,9.6C6.1,5.7 9.2,2.6 12,2.6ZM12,5.35C13.0,5.35 13.75,6.1 13.75,7.1V9.55C13.75,10.55 13.0,11.3 12,11.3C11.0,11.3 10.25,10.55 10.25,9.55V7.1C10.25,6.1 11.0,5.35 12,5.35ZM11.4,11.3H12.6V13.35H11.4ZM10.4,13.35H13.6V14.05H10.4Z"
+        android:fillColor="?attr/action_icon_color"
+        android:fillType="evenOdd"
+ />
+    <path
+        android:pathData="M5.8,19.4L12,14.7L18.2,19.4H14.6V21.6H9.4V19.4Z"
+        android:fillColor="?attr/action_icon_color"
+ />
 </vector>
