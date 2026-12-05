@@ -13,6 +13,8 @@ import java.io.InterruptedIOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 import okhttp3.OkHttpClient;
@@ -20,12 +22,12 @@ import okhttp3.Request;
 import okhttp3.Response;
 
 /**
- * Whisper English int8 weights. They are downloaded on first Transcribe for the chosen size.
- * They are not in the apk. Standard is small English, about 375 MB.
+ * On-device ASR weights (Whisper English int8 or Parakeet TDT int8).
+ * Downloaded on first Transcribe for the chosen model. Not in the apk.
  */
 final class WhisperModelStore {
     private static final String TAG = "Transcribe";
-    private static final String TOKENS_SHA =
+    private static final String WHISPER_TOKENS_SHA =
             "306cd27f03c1a714eca7108e03d66b7dc042abe8c258b44c199a7ed9838dd930";
 
     static Spec specFor(String id) {
@@ -34,6 +36,9 @@ final class WhisperModelStore {
         }
         if (Spec.MEDIUM.id.equals(id)) {
             return Spec.MEDIUM;
+        }
+        if (Spec.PARAKEET.id.equals(id)) {
+            return Spec.PARAKEET;
         }
         return Spec.SMALL;
     }
@@ -45,11 +50,11 @@ final class WhisperModelStore {
 
     File ensure(Context context, Spec spec, CancelFlag cancel, DownloadProgress progress)
             throws IOException {
-        File directory = modelDir(context);
+        File directory = modelDir(context, spec);
         if (!directory.exists() && !directory.mkdirs()) {
             throw new IOException("Could not create the model folder");
         }
-        ModelFile[] files = new ModelFile[] {spec.encoder, spec.decoder, spec.tokens};
+        ModelFile[] files = spec.files();
         boolean missing = false;
         for (ModelFile file : files) {
             if (!verified(directory, file)) {
@@ -171,12 +176,13 @@ final class WhisperModelStore {
         }
     }
 
-    static File modelDir(Context context) {
-        File external = context.getExternalFilesDir("whisper");
+    static File modelDir(Context context, Spec spec) {
+        String folder = spec.family == Family.NEMO_TRANSDUCER ? "parakeet" : "whisper";
+        File external = context.getExternalFilesDir(folder);
         if (external != null) {
             return external;
         }
-        return new File(context.getFilesDir(), "whisper");
+        return new File(context.getFilesDir(), folder);
     }
 
     private static File marker(File directory, ModelFile model) {
@@ -232,8 +238,13 @@ final class WhisperModelStore {
         void onDownload(long doneBytes, long totalBytes);
     }
 
+    enum Family {
+        WHISPER,
+        NEMO_TRANSDUCER
+    }
+
     static final class Spec {
-        static final Spec BASE = new Spec(
+        static final Spec BASE = whisper(
                 "base",
                 "https://huggingface.co/csukuangfj/sherpa-onnx-whisper-base.en/resolve/main/",
                 160,
@@ -242,7 +253,7 @@ final class WhisperModelStore {
                 "ef6b936f4c9b1d90a3b68634b60c4ed8576b26172b33c2535ec0e933c9edb823",
                 "base.en-decoder.int8.onnx",
                 "f7162ad6db2dbef16cfaeaa7f945b9d7dd9c1b8d472f6aca82f2273d185e4d41");
-        static final Spec SMALL = new Spec(
+        static final Spec SMALL = whisper(
                 "small",
                 "https://huggingface.co/csukuangfj/sherpa-onnx-whisper-small.en/resolve/main/",
                 375,
@@ -251,7 +262,7 @@ final class WhisperModelStore {
                 "8bdac288f369aa94ee2194059238c465ed82ea9d47ee8fa4a8c0a891873e462f",
                 "small.en-decoder.int8.onnx",
                 "710ccf890e10f3faa15f51ec346081a2723c9f3adb6e4da81c6573a5a6f877fb");
-        static final Spec MEDIUM = new Spec(
+        static final Spec MEDIUM = whisper(
                 "medium",
                 "https://huggingface.co/csukuangfj/sherpa-onnx-whisper-medium.en/resolve/main/",
                 900,
@@ -260,24 +271,68 @@ final class WhisperModelStore {
                 "5a8e3a36619e0b67db9320eef3152db59d4b440f5ce0212d2c162a61b750bf80",
                 "medium.en-decoder.int8.onnx",
                 "7303be339ed4e51f4ffb7ae84f3803b10cf8e67e1dcf8a98cb4d843f0dea0141");
+        static final Spec PARAKEET = new Spec(
+                "parakeet",
+                Family.NEMO_TRANSDUCER,
+                "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8/resolve/main/",
+                630,
+                750L * 1024L * 1024L,
+                new ModelFile("encoder.int8.onnx",
+                        "92a10bd9c23936ea0566c29f963bc57c2a5df4261b6a8921c39abea66557ca8b"),
+                new ModelFile("decoder.int8.onnx",
+                        "4d097bae3bac5c96018d5293ba39f1b657296102b142affda40378f38b020f41"),
+                new ModelFile("joiner.int8.onnx",
+                        "77a29f3e5ac7d37074e0af465391b80f314015d5b97f0f90c6c7767f1d56f428"),
+                new ModelFile("tokens.txt",
+                        "ec182b70dd42113aff6c5372c75cac58c952443eb22322f57bbd7f53977d497d"));
 
         final String id;
+        final Family family;
         final String baseUrl;
         final int approxMegabytes;
         final long minFreeBytes;
         final ModelFile encoder;
         final ModelFile decoder;
+        final ModelFile joiner;
         final ModelFile tokens;
 
-        private Spec(String id, String baseUrl, int approxMegabytes, long minFreeBytes,
-                     String encoderName, String encoderSha, String decoderName, String decoderSha) {
+        private static Spec whisper(String id, String baseUrl, int approxMegabytes, long minFreeBytes,
+                                    String encoderName, String encoderSha,
+                                    String decoderName, String decoderSha) {
+            return new Spec(
+                    id,
+                    Family.WHISPER,
+                    baseUrl,
+                    approxMegabytes,
+                    minFreeBytes,
+                    new ModelFile(encoderName, encoderSha),
+                    new ModelFile(decoderName, decoderSha),
+                    null,
+                    new ModelFile(id + ".en-tokens.txt", WHISPER_TOKENS_SHA));
+        }
+
+        private Spec(String id, Family family, String baseUrl, int approxMegabytes, long minFreeBytes,
+                     ModelFile encoder, ModelFile decoder, ModelFile joiner, ModelFile tokens) {
             this.id = id;
+            this.family = family;
             this.baseUrl = baseUrl;
             this.approxMegabytes = approxMegabytes;
             this.minFreeBytes = minFreeBytes;
-            this.encoder = new ModelFile(encoderName, encoderSha);
-            this.decoder = new ModelFile(decoderName, decoderSha);
-            this.tokens = new ModelFile(id + ".en-tokens.txt", TOKENS_SHA);
+            this.encoder = encoder;
+            this.decoder = decoder;
+            this.joiner = joiner;
+            this.tokens = tokens;
+        }
+
+        ModelFile[] files() {
+            List<ModelFile> list = new ArrayList<>();
+            list.add(encoder);
+            list.add(decoder);
+            if (joiner != null) {
+                list.add(joiner);
+            }
+            list.add(tokens);
+            return list.toArray(new ModelFile[0]);
         }
     }
 

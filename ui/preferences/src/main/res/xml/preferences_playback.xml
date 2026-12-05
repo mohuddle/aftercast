@@ -95,7 +95,7 @@
 
     <PreferenceCategory android:title="@string/transcription_model_category">
         <de.danoeh.antennapod.ui.preferences.preference.MaterialListPreference
-                android:defaultValue="small"
+                android:defaultValue="parakeet"
                 android:entries="@array/transcription_model_options"
                 android:entryValues="@array/transcription_model_values"
                 android:key="prefTranscriptionModel"

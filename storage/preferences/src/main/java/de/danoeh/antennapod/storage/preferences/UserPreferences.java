@@ -52,6 +52,7 @@ public abstract class UserPreferences {
     public static final String TRANSCRIPTION_MODEL_BASE = "base";
     public static final String TRANSCRIPTION_MODEL_SMALL = "small";
     public static final String TRANSCRIPTION_MODEL_MEDIUM = "medium";
+    public static final String TRANSCRIPTION_MODEL_PARAKEET = "parakeet";
     public static final String APP_ICON_TEAL = "teal";
     public static final String PREF_HIDDEN_DRAWER_ITEMS = "prefHiddenDrawerItems";
     public static final String PREF_DRAWER_ITEM_ORDER = "prefDrawerItemOrder";
@@ -196,13 +197,16 @@ public abstract class UserPreferences {
         return prefs.getBoolean(PREF_THEME_BLACK, false);
     }
 
-    /** Whisper size used the next time a transcription starts. Standard is the default. */
+    /** ASR model used the next time a transcription starts. Parakeet is the default. */
     public static String getTranscriptionModel() {
-        String value = prefs.getString(PREF_TRANSCRIPTION_MODEL, TRANSCRIPTION_MODEL_SMALL);
-        if (TRANSCRIPTION_MODEL_BASE.equals(value) || TRANSCRIPTION_MODEL_MEDIUM.equals(value)) {
+        String value = prefs.getString(PREF_TRANSCRIPTION_MODEL, TRANSCRIPTION_MODEL_PARAKEET);
+        if (TRANSCRIPTION_MODEL_BASE.equals(value)
+                || TRANSCRIPTION_MODEL_SMALL.equals(value)
+                || TRANSCRIPTION_MODEL_MEDIUM.equals(value)
+                || TRANSCRIPTION_MODEL_PARAKEET.equals(value)) {
             return value;
         }
-        return TRANSCRIPTION_MODEL_SMALL;
+        return TRANSCRIPTION_MODEL_PARAKEET;
     }
 
     public static boolean getIsThemeColorTinted() {

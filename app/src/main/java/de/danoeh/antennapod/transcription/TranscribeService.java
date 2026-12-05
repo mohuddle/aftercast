@@ -21,6 +21,7 @@ import com.k2fsa.sherpa.onnx.OfflineRecognizer;
 import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig;
 import com.k2fsa.sherpa.onnx.OfflineRecognizerResult;
 import com.k2fsa.sherpa.onnx.OfflineStream;
+import com.k2fsa.sherpa.onnx.OfflineTransducerModelConfig;
 import com.k2fsa.sherpa.onnx.OfflineWhisperModelConfig;
 import de.danoeh.antennapod.R;
 import de.danoeh.antennapod.activity.MainActivity;
@@ -277,22 +278,30 @@ public class TranscribeService extends android.app.Service {
     }
 
     private OfflineRecognizer createRecognizer(File directory, WhisperModelStore.Spec spec) {
-        OfflineWhisperModelConfig whisper = new OfflineWhisperModelConfig();
-        whisper.setEncoder(new File(directory, spec.encoder.name).getAbsolutePath());
-        whisper.setDecoder(new File(directory, spec.decoder.name).getAbsolutePath());
-        whisper.setLanguage("en");
-        whisper.setTask("transcribe");
-        whisper.setTailPaddings(1000);
-        whisper.setEnableTokenTimestamps(false);
-        whisper.setEnableSegmentTimestamps(true);
-
         OfflineModelConfig model = new OfflineModelConfig();
-        model.setWhisper(whisper);
         model.setTokens(new File(directory, spec.tokens.name).getAbsolutePath());
         model.setNumThreads(2);
         model.setDebug(false);
         model.setProvider("cpu");
-        model.setModelType("whisper");
+        if (spec.family == WhisperModelStore.Family.NEMO_TRANSDUCER) {
+            OfflineTransducerModelConfig transducer = new OfflineTransducerModelConfig();
+            transducer.setEncoder(new File(directory, spec.encoder.name).getAbsolutePath());
+            transducer.setDecoder(new File(directory, spec.decoder.name).getAbsolutePath());
+            transducer.setJoiner(new File(directory, spec.joiner.name).getAbsolutePath());
+            model.setTransducer(transducer);
+            model.setModelType("nemo_transducer");
+        } else {
+            OfflineWhisperModelConfig whisper = new OfflineWhisperModelConfig();
+            whisper.setEncoder(new File(directory, spec.encoder.name).getAbsolutePath());
+            whisper.setDecoder(new File(directory, spec.decoder.name).getAbsolutePath());
+            whisper.setLanguage("en");
+            whisper.setTask("transcribe");
+            whisper.setTailPaddings(1000);
+            whisper.setEnableTokenTimestamps(false);
+            whisper.setEnableSegmentTimestamps(true);
+            model.setWhisper(whisper);
+            model.setModelType("whisper");
+        }
 
         FeatureConfig features = new FeatureConfig();
         features.setSampleRate(PcmWindow.SAMPLE_RATE);
