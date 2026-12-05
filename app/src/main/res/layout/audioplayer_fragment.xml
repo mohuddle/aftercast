@@ -152,6 +152,8 @@
                     android:contentDescription="@string/pause_label"
                     android:padding="8dp"
                     android:scaleType="fitCenter"
+                    android:tint="@null"
+                    app:tint="@null"
                     app:srcCompat="@drawable/ic_play_48dp"
                     tools:srcCompat="@drawable/ic_play_48dp" />
 

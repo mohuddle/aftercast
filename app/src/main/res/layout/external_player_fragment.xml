@@ -63,6 +63,8 @@
             android:background="?attr/selectableItemBackground"
             android:scaleType="fitCenter"
             android:padding="8dp"
+            android:tint="@null"
+            app:tint="@null"
             app:srcCompat="@drawable/ic_play_48dp"
             tools:src="@drawable/ic_play_48dp" />
 

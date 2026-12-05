@@ -5,6 +5,7 @@ import android.util.AttributeSet;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.AppCompatImageButton;
+import androidx.core.widget.ImageViewCompat;
 import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat;
 import de.danoeh.antennapod.R;
 
@@ -14,14 +15,21 @@ public class PlayButton extends AppCompatImageButton {
 
     public PlayButton(@NonNull Context context) {
         super(context);
+        clearIconTint();
     }
 
     public PlayButton(@NonNull Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
+        clearIconTint();
     }
 
     public PlayButton(@NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
+        clearIconTint();
+    }
+
+    private void clearIconTint() {
+        ImageViewCompat.setImageTintList(this, null);
     }
 
     public void setIsVideoScreen(boolean isVideoScreen) {
@@ -34,18 +42,9 @@ public class PlayButton extends AppCompatImageButton {
             setContentDescription(getContext().getString(showPlay ? R.string.play_label : R.string.pause_label));
             if (isVideoScreen) {
                 setImageResource(showPlay ? R.drawable.ic_play_video_white : R.drawable.ic_pause_video_white);
-            } else if (!isShown()) {
-                setImageResource(showPlay ? R.drawable.ic_play_48dp : R.drawable.ic_pause);
-            } else if (showPlay) {
-                AnimatedVectorDrawableCompat drawable = AnimatedVectorDrawableCompat.create(
-                        getContext(), R.drawable.ic_animate_pause_play);
-                setImageDrawable(drawable);
-                drawable.start();
             } else {
-                AnimatedVectorDrawableCompat drawable = AnimatedVectorDrawableCompat.create(
-                        getContext(), R.drawable.ic_animate_play_pause);
-                setImageDrawable(drawable);
-                drawable.start();
+                clearIconTint();
+                setImageResource(showPlay ? R.drawable.ic_play_48dp : R.drawable.ic_pause);
             }
         }
     }
