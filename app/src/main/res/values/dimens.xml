@@ -6,9 +6,9 @@
     <dimen name="floating_select_menu_height">112dp</dimen>
     <dimen name="bottom_nav_expanded_height">64dp</dimen>
     <dimen name="bottom_nav_collapsed_height">64dp</dimen>
-    <dimen name="bottom_nav_indicator_expanded_width">40dp</dimen>
-    <dimen name="bottom_nav_indicator_expanded_height">40dp</dimen>
-    <dimen name="bottom_nav_indicator_collapsed_size">40dp</dimen>
+    <dimen name="bottom_nav_indicator_expanded_width">44dp</dimen>
+    <dimen name="bottom_nav_indicator_expanded_height">44dp</dimen>
+    <dimen name="bottom_nav_indicator_collapsed_size">44dp</dimen>
     <dimen name="split_chrome_side_margin">12dp</dimen>
     <dimen name="split_chrome_side_margin_narrow">8dp</dimen>
     <dimen name="split_chrome_gap">12dp</dimen>
@@ -19,8 +19,8 @@
     <dimen name="nav_pill_corner_radius">32dp</dimen>
     <dimen name="nav_pill_horizontal_padding">8dp</dimen>
     <dimen name="nav_pill_item_min_size">48dp</dimen>
-    <dimen name="nav_icon_size">24dp</dimen>
-    <dimen name="selected_indicator_size">40dp</dimen>
+    <dimen name="nav_icon_size">28dp</dimen>
+    <dimen name="selected_indicator_size">44dp</dimen>
     <dimen name="now_playing_size">64dp</dimen>
     <dimen name="now_playing_size_narrow">56dp</dimen>
     <dimen name="now_playing_art_size">56dp</dimen>

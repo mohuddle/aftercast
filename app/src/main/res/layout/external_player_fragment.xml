@@ -57,12 +57,12 @@
 
         <de.danoeh.antennapod.ui.screen.playback.PlayButton
             android:id="@+id/butPlay"
-            android:layout_width="52dp"
+            android:layout_width="56dp"
             android:layout_height="match_parent"
             android:contentDescription="@string/pause_label"
             android:background="?attr/selectableItemBackground"
             android:scaleType="fitCenter"
-            android:padding="8dp"
+            android:padding="4dp"
             app:srcCompat="@drawable/ic_play_48dp"
             tools:src="@drawable/ic_play_48dp" />
 

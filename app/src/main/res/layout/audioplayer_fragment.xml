@@ -150,7 +150,7 @@
                     android:layout_marginRight="@dimen/audioplayer_playercontrols_margin"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/pause_label"
-                    android:padding="8dp"
+                    android:padding="4dp"
                     android:scaleType="fitCenter"
                     app:srcCompat="@drawable/ic_play_48dp"
                     tools:srcCompat="@drawable/ic_play_48dp" />
@@ -198,7 +198,7 @@
                     android:id="@+id/butPlaybackSpeed"
                     android:layout_width="@dimen/audioplayer_playercontrols_length"
                     android:layout_height="@dimen/audioplayer_playercontrols_length"
-                    android:padding="8dp"
+                    android:padding="4dp"
                     android:layout_centerVertical="true"
                     android:layout_toStartOf="@id/butRev"
                     android:layout_toLeftOf="@id/butRev"
